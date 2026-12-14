@@ -1,18 +1,16 @@
-import React from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import {
   Compass,
   CalendarCheck,
   MessageCircle,
   ShieldCheck,
-  Star,
   Award,
   Globe2,
-  Anchor,
   ChevronDown,
 } from 'lucide-react';
 import { OPERATOR } from '@/lib/constants';
-import { getWhatsAppLink } from '@/lib/utils';
+import { getInquiryLink } from '@/lib/utils';
 
 export default function Hero() {
   const heroWhatsAppMessage =
@@ -20,20 +18,13 @@ export default function Hero() {
 
   return (
     <section className="relative min-h-[90vh] lg:min-h-[92vh] flex items-center justify-center bg-gradient-to-b from-sky-950 via-slate-900 to-slate-950 text-white overflow-hidden pt-12 pb-20 px-4 sm:px-6 lg:px-8">
-      {/* Decorative Tropical & Ocean Ambient Light Glows */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-sky-500/15 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute top-10 right-10 w-80 h-80 bg-amber-500/10 rounded-full blur-[100px] pointer-events-none" />
-      <div className="absolute bottom-10 left-10 w-96 h-96 bg-cyan-500/10 rounded-full blur-[100px] pointer-events-none" />
-
-      {/* Subtle Pattern Grid */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff05_1px,transparent_1px),linear-gradient(to_bottom,#ffffff05_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] pointer-events-none" />
+      <Image src="/stone-town.jpg" alt="" fill preload sizes="100vw" className="object-cover opacity-35" />
 
       <div className="max-w-5xl mx-auto text-center relative z-10 flex flex-col items-center">
         {/* Top Trust Badge */}
-        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-sky-200 text-xs sm:text-sm font-semibold mb-8 shadow-lg shadow-black/20 animate-in fade-in slide-in-from-bottom-2 duration-500">
+        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-sky-200 text-xs sm:text-sm font-semibold mb-8 shadow-lg shadow-black/20 duration-500">
           <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
           <span>Local Licensed Guide in Zanzibar • {OPERATOR.experience}</span>
-          <span className="hidden sm:inline text-amber-400">• 5.0 ★★★★★</span>
         </div>
 
         {/* Main Headline */}
@@ -66,13 +57,13 @@ export default function Hero() {
 
           {/* WhatsApp CTA */}
           <a
-            href={getWhatsAppLink(heroWhatsAppMessage)}
+            href={getInquiryLink(heroWhatsAppMessage)}
             target="_blank"
             rel="noopener noreferrer"
             className="w-full sm:w-auto min-w-[200px] inline-flex items-center justify-center gap-2 px-7 py-4 rounded-full bg-[#25D366] hover:bg-[#20ba59] active:bg-[#1caa50] text-white font-bold text-base shadow-xl shadow-emerald-600/25 hover:shadow-emerald-500/35 transition-all hover:-translate-y-0.5 active:translate-y-0"
           >
             <MessageCircle className="w-5 h-5 fill-current" />
-            <span>WhatsApp Us</span>
+            <span>Message Ibrahim</span>
           </a>
         </div>
 

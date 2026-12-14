@@ -1,36 +1,23 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Ibrahim Tours Zanzibar
 
-## Getting Started
+A Next.js catalog for private tours and transfers. The booking form validates and prices inquiries on the server and sends them to a fixed operator inbox through Resend. Guests can send an editable draft by WhatsApp or email if automatic delivery is unavailable. Ibrahim confirms availability manually.
 
-First, run the development server:
+## Operator contact
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Set NEXT_PUBLIC_OPERATOR_WHATSAPP and NEXT_PUBLIC_OPERATOR_PHONE to verified international numbers in .env.local or the build environment. Rebuild after changing them. With no WhatsApp number, inquiries open an email draft addressed to the business email in src/lib/constants.ts. Call links appear when a phone number is configured.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Booking delivery and launch
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Copy .env.example to .env.local for development. Set RESEND_API_KEY, BOOKING_FROM_EMAIL (a verified sender), and BOOKING_TO_EMAIL (the operator inbox) in the server environment. RESEND_API_URL and BOOKING_PROVIDER_TIMEOUT_MS override the endpoint and deadline for testing. Keep credentials out of public variables. The provider receives the same idempotency key on an unchanged retry. The contact page continues to prepare direct messages.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Before enabling delivery, submit an authorized staging inquiry, confirm it arrives in the intended inbox, and reply to the guest address. Confirm the production domain, phone and WhatsApp number with Ibrahim. Configure hosting rate limits on POST /api/bookings before opening public traffic.
 
-## Learn More
+## Development and verification
 
-To learn more about Next.js, take a look at the following resources:
+Use Node.js 22 and run npm ci, then npm run dev. For production checks run npx next typegen, npx tsc --noEmit, npm run lint -- --max-warnings 0, npm run build, npx playwright install chromium, and npm test. The browser suite launches local production servers and a mock email provider. Tests exercise both configured and unconfigured delivery without sending live email.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Catalog and photography
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Maintain tours in src/lib/constants.ts and transfers in src/lib/transfer-routes.ts. Only published tiers produce a numeric booking estimate. Children, custom itineraries and groups without a matching rate require confirmation from Ibrahim.
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The Stone Town waterfront photograph was released into the public domain by Lubumbashi. [Original photograph](https://commons.wikimedia.org/wiki/File:Stone_Town_Panorama.jpg)

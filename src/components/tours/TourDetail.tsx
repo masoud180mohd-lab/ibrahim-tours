@@ -1,52 +1,26 @@
-import React from 'react';
+import { describeTourEstimate } from '@/lib/pricing';
+import TourMedia, { CategoryIcon } from '@/components/tours/TourMedia';
 import Link from 'next/link';
 import {
   Clock,
-  Compass,
   CheckCircle2,
   CalendarCheck,
   MessageCircle,
   ShieldCheck,
-  MapPin,
   Sparkles,
   ChevronRight,
   Info,
   Car,
   HeartHandshake,
-  Waves,
-  Landmark,
-  Trees,
-  UtensilsCrossed,
-  Palmtree,
-  Layers,
 } from 'lucide-react';
-import { Tour, TourCategory } from '@/lib/types';
-import { ALL_TOURS, OPERATOR } from '@/lib/constants';
-import { formatPrice, getTourWhatsAppLink } from '@/lib/utils';
+import { Tour } from '@/lib/types';
+import { INQUIRY_CHANNEL, ALL_TOURS, OPERATOR } from '@/lib/constants';
+import { formatPrice, getTourInquiryLink } from '@/lib/utils';
 import PricingTable from '@/components/ui/PricingTable';
 import TourCard from '@/components/tours/TourCard';
 
 interface TourDetailProps {
   tour: Tour;
-}
-
-function getCategoryIcon(category: TourCategory) {
-  switch (category) {
-    case 'Sea & Water':
-      return <Waves className="w-4 h-4 text-cyan-400" />;
-    case 'City & Cultural':
-      return <Landmark className="w-4 h-4 text-amber-400" />;
-    case 'Nature & Wildlife':
-      return <Trees className="w-4 h-4 text-emerald-400" />;
-    case 'Island Experiences':
-      return <UtensilsCrossed className="w-4 h-4 text-rose-400" />;
-    case 'Beach & Island':
-      return <Palmtree className="w-4 h-4 text-teal-400" />;
-    case 'Full Day Combos':
-      return <Layers className="w-4 h-4 text-indigo-400" />;
-    default:
-      return <Compass className="w-4 h-4 text-sky-400" />;
-  }
 }
 
 export default function TourDetail({ tour }: TourDetailProps) {
@@ -89,7 +63,7 @@ export default function TourDetail({ tour }: TourDetailProps) {
             {/* Badges */}
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-500/20 border border-sky-400/30 text-sky-200 text-xs font-bold uppercase tracking-wider">
-                {getCategoryIcon(tour.category)}
+                <CategoryIcon category={tour.category} />
                 <span>{tour.category}</span>
               </span>
 
@@ -118,22 +92,11 @@ export default function TourDetail({ tour }: TourDetailProps) {
       </section>
 
       {/* Main Content Layout */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-20 pb-24 space-y-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-20 pb-24 space-y-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
           {/* Main Column (8 cols) */}
           <div className="lg:col-span-8 space-y-10">
-            {/* Hero Visual Image Placeholder */}
-            <div className="relative aspect-[16/9] rounded-3xl bg-gradient-to-br from-sky-950 via-slate-900 to-slate-950 overflow-hidden border border-slate-800 shadow-2xl flex items-center justify-center p-6 text-center">
-              <div className="absolute inset-0 bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:16px_16px] opacity-25" />
-              <div className="relative z-10 flex flex-col items-center space-y-3">
-                <div className="w-20 h-20 rounded-3xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-amber-300 shadow-xl">
-                  {getCategoryIcon(tour.category)}
-                </div>
-                <span className="text-sm font-bold text-slate-300 uppercase tracking-wider">
-                  Zanzibar Private Experience • Guided by Ibrahim
-                </span>
-              </div>
-            </div>
+            <TourMedia tour={tour} sizes="(max-width: 1024px) 100vw, 66vw" detail />
 
             {/* 2. Tour Description & Overview */}
             <section className="bg-white rounded-3xl p-6 sm:p-10 border border-slate-200/80 shadow-xs space-y-6">
@@ -148,6 +111,7 @@ export default function TourDetail({ tour }: TourDetailProps) {
 
               <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
                 {tour.description}
+                {tour.startingPrice && ` Packages start at ${formatPrice(tour.startingPrice)}. Ibrahim will quote your party’s total.`}
               </p>
 
               {/* Highlights */}
@@ -176,14 +140,15 @@ export default function TourDetail({ tour }: TourDetailProps) {
             <section className="bg-white rounded-3xl p-6 sm:p-10 border border-slate-200/80 shadow-xs space-y-6">
               <div>
                 <span className="text-xs font-bold text-emerald-600 uppercase tracking-wider block mb-1">
-                  All-Inclusive Amenities
+                  Tour details
                 </span>
                 <h2 className="text-2xl font-extrabold text-slate-900">
-                  What's Included
+                  What&apos;s Included
                 </h2>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                {tour.inclusions.length === 0 && <p>Confirm inclusions with Ibrahim when requesting your quote.</p>}
                 {tour.inclusions.map((inc, i) => (
                   <div
                     key={i}
@@ -197,7 +162,7 @@ export default function TourDetail({ tour }: TourDetailProps) {
             </section>
 
             {/* 4. Pricing Table Component */}
-            <PricingTable pricing={tour.pricing} tourTitle={tour.title} />
+            {tour.pricing && <PricingTable pricing={tour.pricing} />}
 
             {/* 6. Good to Know Section */}
             <section className="bg-white rounded-3xl p-6 sm:p-10 border border-slate-200/80 shadow-xs space-y-6">
@@ -257,17 +222,17 @@ export default function TourDetail({ tour }: TourDetailProps) {
             <div className="sticky top-24 bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-xl space-y-6">
               <div>
                 <div className="flex items-center justify-between text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">
-                  <span>Starting From</span>
+                  <span>Private tour</span>
                   <span className="text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
                     Pay on Arrival
                   </span>
                 </div>
                 <div className="flex items-baseline gap-1.5">
                   <span className="text-3xl font-black text-slate-900">
-                    {formatPrice(tour.pricing.couple)}
+                    {describeTourEstimate(tour.pricing, 2, 0).breakdown ?? 'Request a quote'}
                   </span>
                   <span className="text-xs text-slate-500 font-medium">
-                    (Couple / 2 Pax)
+                    {tour.startingPrice !== undefined && `From ${formatPrice(tour.startingPrice)}`}
                   </span>
                 </div>
               </div>
@@ -303,18 +268,18 @@ export default function TourDetail({ tour }: TourDetailProps) {
                 </Link>
 
                 <a
-                  href={getTourWhatsAppLink(tour.title)}
+                  href={getTourInquiryLink(tour.title)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-2xl bg-[#25D366] hover:bg-[#20ba59] active:bg-[#1caa50] text-white font-extrabold text-sm shadow-lg shadow-emerald-500/25 active:scale-95 transition-all text-center"
                 >
                   <MessageCircle className="w-4 h-4 fill-current" />
-                  <span>Chat on WhatsApp</span>
+                  <span>Contact us via {INQUIRY_CHANNEL}</span>
                 </a>
               </div>
 
               {/* Guide Quick Support */}
-              <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 text-center text-xs text-slate-500">
+              {OPERATOR.phone && (<div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 text-center text-xs text-slate-500">
                 <span>Questions? Call Ibrahim: </span>
                 <a
                   href={`tel:${OPERATOR.phone}`}
@@ -322,7 +287,7 @@ export default function TourDetail({ tour }: TourDetailProps) {
                 >
                   {OPERATOR.phone}
                 </a>
-              </div>
+              </div>)}
             </div>
           </div>
         </div>
@@ -356,7 +321,7 @@ export default function TourDetail({ tour }: TourDetailProps) {
             </div>
           </section>
         )}
-      </main>
+      </div>
     </div>
   );
 }

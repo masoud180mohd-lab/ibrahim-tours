@@ -1,14 +1,4 @@
-import React from 'react';
-import {
-  ShieldCheck,
-  BadgePercent,
-  CalendarCheck,
-  Sparkles,
-  HeartHandshake,
-  Compass,
-  CheckCircle,
-} from 'lucide-react';
-import { OPERATOR } from '@/lib/constants';
+import { BadgePercent, CalendarCheck, Sparkles, Compass, CheckCircle } from 'lucide-react';
 
 const TRUST_CARDS = [
   {
@@ -29,7 +19,7 @@ const TRUST_CARDS = [
     icon: <CalendarCheck className="w-6 h-6 text-amber-600" />,
     title: 'No Online Prepayment',
     description:
-      'Book with complete peace of mind. Simply submit your request or message on WhatsApp to lock in your dates, and pay safely in cash or M-Pesa on arrival.',
+      'Book with complete peace of mind. Simply send your request and wait for Ibrahim to confirm your dates, and pay safely in cash or M-Pesa on arrival.',
     badge: 'Pay on Arrival',
   },
   {

@@ -1,41 +1,15 @@
-import React from 'react';
+import { describeTourEstimate } from '@/lib/pricing';
+import TourMedia, { CategoryIcon } from '@/components/tours/TourMedia';
 import Link from 'next/link';
 import {
   Compass,
   CalendarCheck,
   MessageCircle,
   Clock,
-  Tag,
   ArrowRight,
-  Waves,
-  Landmark,
-  Trees,
-  UtensilsCrossed,
-  Palmtree,
-  Layers,
 } from 'lucide-react';
-import { FEATURED_PACKAGES } from '@/lib/constants';
-import { formatPrice, getTourWhatsAppLink } from '@/lib/utils';
-import { TourCategory } from '@/lib/types';
-
-function getCategoryIcon(category: TourCategory) {
-  switch (category) {
-    case 'Sea & Water':
-      return <Waves className="w-3.5 h-3.5" />;
-    case 'City & Cultural':
-      return <Landmark className="w-3.5 h-3.5" />;
-    case 'Nature & Wildlife':
-      return <Trees className="w-3.5 h-3.5" />;
-    case 'Island Experiences':
-      return <UtensilsCrossed className="w-3.5 h-3.5" />;
-    case 'Beach & Island':
-      return <Palmtree className="w-3.5 h-3.5" />;
-    case 'Full Day Combos':
-      return <Layers className="w-3.5 h-3.5" />;
-    default:
-      return <Compass className="w-3.5 h-3.5" />;
-  }
-}
+import { INQUIRY_CHANNEL, FEATURED_PACKAGES } from '@/lib/constants';
+import { formatPrice, getTourInquiryLink } from '@/lib/utils';
 
 export default function FeaturedTours() {
   return (
@@ -61,7 +35,7 @@ export default function FeaturedTours() {
             href="/tours"
             className="inline-flex items-center gap-2 text-sky-600 hover:text-sky-800 font-bold text-sm group self-start md:self-auto"
           >
-            <span>View All 14 Detailed Tours</span>
+            <span>View All Tours</span>
             <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
           </Link>
         </div>
@@ -74,41 +48,28 @@ export default function FeaturedTours() {
               className="group bg-white rounded-3xl overflow-hidden border border-slate-200/80 shadow-xs hover:shadow-xl hover:border-sky-200 transition-all duration-300 flex flex-col justify-between"
             >
               <div>
-                {/* Visual Image / Hero Card Area */}
-                <div className="relative aspect-[16/10] bg-gradient-to-br from-sky-800 via-slate-800 to-slate-900 overflow-hidden flex items-center justify-center p-4 text-center">
-                  {/* Category Accent Pattern */}
-                  <div className="absolute inset-0 bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:12px_12px] opacity-20 group-hover:scale-110 transition-transform duration-500" />
-
-                  {/* Visual Title Icon in Center */}
-                  <div className="relative z-10 flex flex-col items-center">
-                    <div className="w-12 h-12 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-amber-300 shadow-md group-hover:scale-110 transition-transform">
-                      {getCategoryIcon(tour.category)}
+                <Link href={`/tours/${tour.slug}`} aria-label={tour.title} className="block">
+                  <TourMedia tour={tour} sizes="(max-width: 768px) 100vw, 25vw">
+                    <div className="absolute top-3 left-3 flex items-center gap-1.5 z-20">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-900/80 backdrop-blur-md text-white text-[11px] font-semibold border border-white/10">
+                        <CategoryIcon category={tour.category} />
+                        <span>{tour.category}</span>
+                      </span>
                     </div>
-                  </div>
 
-                  {/* Top Badges */}
-                  <div className="absolute top-3 left-3 flex items-center gap-1.5 z-20">
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-900/80 backdrop-blur-md text-white text-[11px] font-semibold border border-white/10">
-                      {getCategoryIcon(tour.category)}
-                      <span>{tour.category}</span>
-                    </span>
-                  </div>
-
-                  <div className="absolute top-3 right-3 z-20">
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-md text-slate-800 text-[11px] font-bold shadow-xs">
-                      <Clock className="w-3 h-3 text-sky-600" />
-                      <span>{tour.duration}</span>
-                    </span>
-                  </div>
-
-                  {/* Bottom Gradient overlay */}
-                  <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-slate-950/80 to-transparent pointer-events-none" />
-                </div>
+                    <div className="absolute top-3 right-3 z-20">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-md text-slate-800 text-[11px] font-bold shadow-xs">
+                        <Clock className="w-3 h-3 text-sky-600" />
+                        <span>{tour.duration}</span>
+                      </span>
+                    </div>
+                  </TourMedia>
+                </Link>
 
                 {/* Content */}
                 <div className="p-5">
                   <h3 className="font-extrabold text-slate-900 text-lg leading-snug group-hover:text-sky-600 transition-colors">
-                    {tour.title}
+                    <Link href={`/tours/${tour.slug}`}>{tour.title}</Link>
                   </h3>
                   <p className="mt-2 text-slate-500 text-xs sm:text-sm line-clamp-2 leading-relaxed">
                     {tour.tagline}
@@ -121,14 +82,14 @@ export default function FeaturedTours() {
                 <div className="pt-3 pb-4 border-t border-slate-100 flex items-baseline justify-between">
                   <div>
                     <span className="text-[11px] font-medium text-slate-400 block uppercase tracking-wider">
-                      Starting Price
+                      Private tour
                     </span>
                     <div className="flex items-baseline gap-1">
                       <span className="text-2xl font-black text-slate-900">
-                        {formatPrice(tour.price)}
+                        {describeTourEstimate(tour.pricing, 2, 0).breakdown ?? 'Request a quote'}
                       </span>
                       <span className="text-xs text-slate-500 font-medium">
-                        / group tier
+                        {tour.startingPrice !== undefined && `From ${formatPrice(tour.startingPrice)}`}
                       </span>
                     </div>
                   </div>
@@ -141,7 +102,7 @@ export default function FeaturedTours() {
                 {/* TWO CTAs: [Book Now] + [WhatsApp] */}
                 <div className="grid grid-cols-2 gap-2">
                   <Link
-                    href={`/book?tour=${encodeURIComponent(tour.title)}`}
+                    href={`/book?tour=${encodeURIComponent(tour.slug)}`}
                     className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 active:bg-sky-800 text-white font-semibold text-xs shadow-sm shadow-sky-600/20 transition-colors text-center"
                   >
                     <CalendarCheck className="w-3.5 h-3.5" />
@@ -149,14 +110,14 @@ export default function FeaturedTours() {
                   </Link>
 
                   <a
-                    href={getTourWhatsAppLink(tour.title)}
+                    href={getTourInquiryLink(tour.title)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[#25D366] hover:bg-[#20ba59] active:bg-[#1caa50] text-white font-semibold text-xs shadow-sm shadow-emerald-500/20 transition-colors text-center"
-                    aria-label={`Inquire about ${tour.title} on WhatsApp`}
+                    aria-label={`Inquire about ${tour.title} via ${INQUIRY_CHANNEL}`}
                   >
                     <MessageCircle className="w-3.5 h-3.5 fill-current" />
-                    <span>WhatsApp</span>
+                    <span>{INQUIRY_CHANNEL}</span>
                   </a>
                 </div>
               </div>

@@ -1,14 +1,6 @@
-import React from 'react';
 import Link from 'next/link';
-import {
-  Star,
-  Quote,
-  CheckCircle,
-  ArrowRight,
-  Sparkles,
-  Globe2,
-} from 'lucide-react';
-import { REVIEWS } from '@/lib/constants';
+import { Star, Quote, ArrowRight, Sparkles, Globe2 } from 'lucide-react';
+import { REVIEWS, FEATURED_RATING } from '@/lib/constants';
 
 export default function ReviewsPreview() {
   return (
@@ -32,9 +24,9 @@ export default function ReviewsPreview() {
                 <Star key={i} className="w-5 h-5 fill-current" />
               ))}
             </div>
-            <span className="font-extrabold text-slate-900 text-base">5.0 / 5.0</span>
+            <span className="font-extrabold text-slate-900 text-base">{FEATURED_RATING} / 5</span>
             <span className="text-xs text-slate-500 font-medium">
-              (Over 250+ Verified Zanzibar Guests)
+              ({REVIEWS.length} featured reviews)
             </span>
           </div>
         </div>
@@ -64,7 +56,7 @@ export default function ReviewsPreview() {
 
                 {/* Review Text */}
                 <p className="text-slate-600 text-xs sm:text-sm leading-relaxed italic">
-                  "{review.content}"
+                  &quot;{review.content}&quot;
                 </p>
               </div>
 

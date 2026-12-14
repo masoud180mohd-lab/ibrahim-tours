@@ -1,17 +1,15 @@
-import React from 'react';
 import Link from 'next/link';
 import {
   ShieldCheck,
   Award,
-  Globe2,
   CheckCircle2,
   ArrowRight,
   MessageCircle,
   MapPin,
   HeartHandshake,
 } from 'lucide-react';
-import { OPERATOR } from '@/lib/constants';
-import { getWhatsAppLink } from '@/lib/utils';
+import { INQUIRY_CHANNEL, OPERATOR } from '@/lib/constants';
+import { getInquiryLink } from '@/lib/utils';
 
 export default function TrustIntro() {
   return (
@@ -100,7 +98,7 @@ export default function TrustIntro() {
                 </Link>
 
                 <a
-                  href={getWhatsAppLink(
+                  href={getInquiryLink(
                     'Hello Ibrahim! I would love to connect directly with you to plan our Zanzibar trip.'
                   )}
                   target="_blank"
@@ -108,7 +106,7 @@ export default function TrustIntro() {
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#25D366] hover:bg-[#20ba59] text-white font-bold text-sm shadow-md transition-all hover:scale-105 active:scale-95"
                 >
                   <MessageCircle className="w-4 h-4 fill-current" />
-                  <span>Chat with Ibrahim on WhatsApp</span>
+                  <span>Chat with Ibrahim via {INQUIRY_CHANNEL}</span>
                 </a>
               </div>
             </div>

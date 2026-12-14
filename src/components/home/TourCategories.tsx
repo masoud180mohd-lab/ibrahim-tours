@@ -11,10 +11,11 @@ import {
 } from 'lucide-react';
 import { TourCategory } from '@/lib/types';
 
+import { ALL_TOURS } from '@/lib/constants';
+
 interface CategoryCardItem {
   title: TourCategory;
   description: string;
-  count: string;
   icon: React.ReactNode;
   gradient: string;
 }
@@ -23,42 +24,36 @@ const CATEGORIES_DATA: CategoryCardItem[] = [
   {
     title: 'Sea & Water',
     description: 'Mnemba coral reef snorkeling, wild dolphins & pristine Nakupenda sandbank.',
-    count: '4 Tours',
     icon: <Waves className="w-6 h-6 text-cyan-400" />,
     gradient: 'from-cyan-900 to-sky-950',
   },
   {
     title: 'City & Cultural',
     description: 'UNESCO Stone Town alleys, historic Prison Island, organic spice farms & cooking.',
-    count: '4 Tours',
     icon: <Landmark className="w-6 h-6 text-amber-400" />,
     gradient: 'from-amber-950 to-stone-900',
   },
   {
     title: 'Nature & Wildlife',
     description: 'Endemic Zanzibar Red Colobus monkeys & swimming in natural sea turtle lagoons.',
-    count: '2 Tours',
     icon: <Trees className="w-6 h-6 text-emerald-400" />,
     gradient: 'from-emerald-950 to-slate-900',
   },
   {
     title: 'Island Experiences',
     description: 'Iconic ocean dining at The Rock Restaurant & secluded Michamvi sunsets.',
-    count: '2 Tours',
     icon: <UtensilsCrossed className="w-6 h-6 text-rose-400" />,
     gradient: 'from-rose-950 to-slate-900',
   },
   {
     title: 'Beach & Island',
     description: 'World-famous Nungwi & Kendwa crystal beaches, tide-free swimming & dhow sails.',
-    count: '2 Tours',
     icon: <Palmtree className="w-6 h-6 text-teal-400" />,
     gradient: 'from-teal-950 to-slate-900',
   },
   {
     title: 'Full Day Combos',
     description: 'All-inclusive multi-destination packages saving you time and transportation costs.',
-    count: '3 Combos',
     icon: <Layers className="w-6 h-6 text-indigo-400" />,
     gradient: 'from-indigo-950 to-slate-900',
   },
@@ -100,7 +95,7 @@ export default function TourCategories() {
                     {cat.icon}
                   </div>
                   <span className="text-xs font-bold px-3 py-1 rounded-full bg-white/10 backdrop-blur-xs border border-white/10 text-slate-200">
-                    {cat.count}
+                    {ALL_TOURS.filter(tour => tour.category === cat.title).length} tours
                   </span>
                 </div>
 

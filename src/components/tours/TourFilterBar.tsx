@@ -1,8 +1,6 @@
 'use client';
 
-import React from 'react';
-import { Search, X, Clock, SlidersHorizontal, RotateCcw } from 'lucide-react';
-import { TourCategory } from '@/lib/types';
+import { Search, X, RotateCcw } from 'lucide-react';
 import { TOUR_CATEGORIES } from '@/lib/constants';
 
 interface TourFilterBarProps {
@@ -108,7 +106,7 @@ export default function TourFilterBar({
           >
             <span>All Experiences</span>
             <span
-              className={`text-[10px] px-1.5 py-0.2 rounded-full ${
+              className={`text-[10px] px-1.5 py-0.5 rounded-full ${
                 selectedCategory === 'All'
                   ? 'bg-sky-700 text-white'
                   : 'bg-slate-200 text-slate-700'
@@ -135,7 +133,7 @@ export default function TourFilterBar({
               >
                 <span>{cat}</span>
                 <span
-                  className={`text-[10px] px-1.5 py-0.2 rounded-full ${
+                  className={`text-[10px] px-1.5 py-0.5 rounded-full ${
                     isSelected
                       ? 'bg-sky-700 text-white'
                       : 'bg-slate-200 text-slate-700'

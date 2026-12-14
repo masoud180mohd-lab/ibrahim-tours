@@ -1,14 +1,12 @@
-import React from 'react';
 import { TourPricingTier } from '@/lib/types';
 import { formatPrice } from '@/lib/utils';
-import { Users, User, Heart, ShieldCheck, CheckCircle2 } from 'lucide-react';
+import { Users, User, Heart, ShieldCheck } from 'lucide-react';
 
 interface PricingTableProps {
   pricing: TourPricingTier;
-  tourTitle: string;
 }
 
-export default function PricingTable({ pricing, tourTitle }: PricingTableProps) {
+export default function PricingTable({ pricing }: PricingTableProps) {
   return (
     <div className="bg-slate-50 rounded-3xl p-6 sm:p-8 border border-slate-200/80 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200/80 pb-4">
@@ -92,7 +90,7 @@ export default function PricingTable({ pricing, tourTitle }: PricingTableProps) 
         </div>
 
         {/* Tier 4: Group 20 (if available) */}
-        {pricing.group20 && (
+        {pricing.group20 !== undefined && (
           <div className="p-4 rounded-2xl bg-white border border-slate-200/80 flex items-center justify-between shadow-xs">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center text-amber-600">
@@ -115,21 +113,6 @@ export default function PricingTable({ pricing, tourTitle }: PricingTableProps) 
         )}
       </div>
 
-      {/* Guarantee Footer */}
-      <div className="flex flex-wrap items-center gap-y-2 gap-x-4 pt-2 text-xs text-slate-500 border-t border-slate-200/60">
-        <span className="flex items-center gap-1">
-          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-          Marine & park fees included
-        </span>
-        <span className="flex items-center gap-1">
-          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-          Roundtrip hotel pickup included
-        </span>
-        <span className="flex items-center gap-1">
-          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-          No credit card needed online
-        </span>
-      </div>
     </div>
   );
 }

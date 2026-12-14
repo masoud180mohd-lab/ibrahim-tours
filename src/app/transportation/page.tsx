@@ -1,4 +1,6 @@
-import React from 'react';
+import { Breadcrumbs } from '@/components/seo/JsonLd';
+import TransferCalculator from '@/components/transport/TransferCalculator';
+import AirportMeetGreet from '@/components/transport/AirportMeetGreet';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
@@ -7,19 +9,16 @@ import {
   ChevronRight,
   ShieldCheck,
   Clock,
-  MapPin,
   CalendarCheck,
   MessageCircle,
-  Sparkles,
-  Users,
-  Compass,
 } from 'lucide-react';
-import { TRANSFER_ROUTES, VEHICLES, OPERATOR } from '@/lib/constants';
-import { getWhatsAppLink, formatPrice } from '@/lib/utils';
+import { INQUIRY_CHANNEL, TRANSFER_ROUTES, VEHICLES } from '@/lib/constants';
+import { getInquiryLink } from '@/lib/utils';
 import VehicleCard from '@/components/transport/VehicleCard';
 import TransferCard from '@/components/transport/TransferCard';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/transportation' },
   title: 'Transportation & Transfers | Private Zanzibar Taxi & Airport Pickup',
   description:
     'Reliable private airport transfers and island-wide taxi services in Zanzibar with Ibrahim. Clean AC vans and buses, fixed transparent prices, free airport meet & greet, and zero advance deposit.',
@@ -27,14 +26,13 @@ export const metadata: Metadata = {
 
 export default function TransportationPage() {
   const popularRouteIds = ['trans-1', 'trans-2', 'trans-3'];
-  const popularRoutes = TRANSFER_ROUTES.filter((r) => popularRouteIds.includes(r.id));
-  const otherRoutes = TRANSFER_ROUTES.filter((r) => !popularRouteIds.includes(r.id));
 
   const customTransferMsg =
     'Hello Ibrahim! I need a private driver / transfer service in Zanzibar. Can you provide availability and a quote?';
 
   return (
     <div className="bg-slate-50 min-h-screen">
+      <Breadcrumbs page="/transportation" />
       {/* 1. Header Banner */}
       <section className="relative bg-gradient-to-b from-sky-950 via-slate-900 to-slate-900 text-white pt-12 pb-20 px-4 sm:px-6 lg:px-8 overflow-hidden">
         {/* Ambient Glows */}
@@ -88,7 +86,9 @@ export default function TransportationPage() {
       </section>
 
       {/* Main Content Layout */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-20 pb-24 space-y-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-20 pb-24 space-y-16">
+        <TransferCalculator />
+
         {/* 2. Vehicle Cards Section */}
         <section className="space-y-6">
           <div className="text-center sm:text-left">
@@ -110,26 +110,7 @@ export default function TransportationPage() {
           </div>
         </section>
 
-        {/* 3. Popular Transfer Routes Highlight */}
-        <section className="space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div>
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-amber-900 text-xs font-bold uppercase tracking-wider mb-2 border border-amber-200/60">
-                <Sparkles className="w-3.5 h-3.5 text-amber-600" />
-                <span>Top Booked Connections</span>
-              </div>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                Most Popular Airport & Resort Routes
-              </h2>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {popularRoutes.map((route) => (
-              <TransferCard key={route.id} route={route} isPopular={true} />
-            ))}
-          </div>
-        </section>
+        <AirportMeetGreet />
 
         {/* 4. Grid of All 12 Transfer Routes */}
         <section className="space-y-6">
@@ -147,7 +128,7 @@ export default function TransportationPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {TRANSFER_ROUTES.map((route) => (
-              <TransferCard key={route.id} route={route} />
+              <TransferCard key={route.id} route={route} isPopular={popularRouteIds.includes(route.id)} />
             ))}
           </div>
         </section>
@@ -169,7 +150,7 @@ export default function TransportationPage() {
 
           <div className="flex flex-col sm:flex-row items-center gap-3 shrink-0 w-full sm:w-auto">
             <Link
-              href="/book?type=transfer"
+              href="/book?type=transport"
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-bold text-sm shadow-lg shadow-sky-600/30 transition-all active:scale-95 text-center"
             >
               <CalendarCheck className="w-4 h-4" />
@@ -177,17 +158,17 @@ export default function TransportationPage() {
             </Link>
 
             <a
-              href={getWhatsAppLink(customTransferMsg)}
+              href={getInquiryLink(customTransferMsg)}
               target="_blank"
               rel="noopener noreferrer"
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-[#25D366] hover:bg-[#20ba59] active:bg-[#1caa50] text-white font-bold text-sm shadow-lg shadow-emerald-600/30 transition-all active:scale-95 text-center"
             >
               <MessageCircle className="w-4 h-4 fill-current" />
-              <span>Inquire on WhatsApp</span>
+              <span>Inquire via {INQUIRY_CHANNEL}</span>
             </a>
           </div>
         </section>
-      </main>
+      </div>
     </div>
   );
 }

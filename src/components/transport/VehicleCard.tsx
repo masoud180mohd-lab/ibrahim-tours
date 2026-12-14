@@ -1,6 +1,5 @@
-import React from 'react';
 import { Vehicle } from '@/lib/types';
-import { Car, Users, CheckCircle2, Wind, Luggage, ShieldCheck } from 'lucide-react';
+import { Car, CheckCircle2, Wind, Luggage, ShieldCheck } from 'lucide-react';
 
 interface VehicleCardProps {
   vehicle: Vehicle;

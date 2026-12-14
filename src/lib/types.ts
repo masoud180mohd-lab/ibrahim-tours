@@ -13,17 +13,6 @@ export interface TourPricingTier {
   group20?: number;   // per person (optional where not specified)
 }
 
-export interface FeaturedTour {
-  id: string;
-  title: string;
-  price: number; // Starting price in USD
-  category: TourCategory;
-  tagline: string;
-  duration: 'Full Day' | 'Half Day';
-  image?: string;
-  slug: string;
-}
-
 export interface Tour {
   id: string;
   title: string;
@@ -33,12 +22,15 @@ export interface Tour {
   category: TourCategory;
   tagline: string;
   description: string;
-  pricing: TourPricingTier;
+  pricing?: TourPricingTier;
+  startingPrice?: number; // Advertised package minimum when party-size tiers are unavailable.
   inclusions: string[];
   exclusions?: string[];
   highlights?: string[];
-  image?: string;
-  featured?: boolean;
+  image?: {
+    src: string;
+    alt: string;
+  };
 }
 
 export interface TransferPricingTier {
@@ -50,6 +42,7 @@ export interface TransferPricingTier {
 
 export interface TransferRoute {
   id: string;
+  slug: string;
   origin: string;
   destination: string;
   distanceKm: number;

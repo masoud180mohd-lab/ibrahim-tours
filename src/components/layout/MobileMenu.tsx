@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -13,8 +13,8 @@ import {
   ShieldCheck,
   Award,
 } from 'lucide-react';
-import { OPERATOR } from '@/lib/constants';
-import { getWhatsAppLink } from '@/lib/utils';
+import { INQUIRY_CHANNEL, OPERATOR } from '@/lib/constants';
+import { getInquiryLink } from '@/lib/utils';
 
 interface NavLink {
   name: string;
@@ -44,19 +44,34 @@ export default function MobileMenu({
 }: MobileMenuProps) {
   const pathname = usePathname();
 
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!isOpen || !dialog) return;
+    const trigger = document.activeElement;
+    dialog.showModal();
+    const desktop = window.matchMedia('(min-width: 64rem)');
+    const closeOnDesktop = () => { if (desktop.matches) onClose(); };
+    desktop.addEventListener('change', closeOnDesktop);
+    return () => {
+      desktop.removeEventListener('change', closeOnDesktop);
+      dialog.close();
+      if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus();
+    };
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-50 lg:hidden flex flex-col bg-slate-950/70 backdrop-blur-md animate-in fade-in duration-200"
+    <dialog ref={dialogRef} aria-label="Navigation menu" onCancel={event => { event.preventDefault(); onClose(); }}
+      className="fixed inset-0 m-0 h-dvh w-screen max-h-none max-w-none z-50 lg:hidden flex flex-col bg-slate-950/70 backdrop-blur-md duration-200"
       aria-modal="true"
-      role="dialog"
     >
       {/* Backdrop tap to close */}
       <div className="absolute inset-0" onClick={onClose} aria-hidden="true" />
 
       {/* Slide-down Drawer Panel */}
-      <div className="relative w-full max-h-[85vh] bg-white rounded-b-3xl shadow-2xl overflow-y-auto flex flex-col justify-between p-6 pt-4 border-b border-slate-200 animate-in slide-in-from-top-4 duration-300">
+      <div className="relative w-full max-h-[85vh] bg-white rounded-b-3xl shadow-2xl overflow-y-auto flex flex-col justify-between p-6 pt-4 border-b border-slate-200 duration-300">
         <div>
           {/* Header row with Brand & Close Button */}
           <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-4">
@@ -127,23 +142,23 @@ export default function MobileMenu({
 
           {/* WhatsApp Direct Chat Button */}
           <a
-            href={getWhatsAppLink()}
+            href={getInquiryLink()}
             target="_blank"
             rel="noopener noreferrer"
             className="w-full inline-flex items-center justify-center gap-2 min-h-[48px] px-6 rounded-2xl bg-[#25D366] hover:bg-[#20ba59] active:bg-[#1caa50] text-white font-extrabold text-sm shadow-md shadow-emerald-500/20 active:scale-95 transition-all text-center"
           >
             <MessageCircle className="w-4 h-4 fill-current" />
-            <span>Chat on WhatsApp</span>
+            <span>Contact us via {INQUIRY_CHANNEL}</span>
           </a>
 
           {/* Operator Direct Phone */}
-          <a
+          {OPERATOR.phone && (<a
             href={`tel:${OPERATOR.phone}`}
             className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-6 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition-colors"
           >
             <Phone className="w-3.5 h-3.5 text-sky-600" />
             <span>Direct Call: {OPERATOR.phone}</span>
-          </a>
+          </a>)}
 
           {/* Trust strip */}
           <div className="pt-2 flex items-center justify-center gap-4 text-[11px] text-slate-400 font-medium">
@@ -159,6 +174,6 @@ export default function MobileMenu({
           </div>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }

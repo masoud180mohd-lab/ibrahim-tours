@@ -1,16 +1,7 @@
-import React from 'react';
 import Link from 'next/link';
-import {
-  CalendarCheck,
-  MessageCircle,
-  ShieldCheck,
-  Compass,
-  Phone,
-  Mail,
-  Sparkles,
-} from 'lucide-react';
+import { CalendarCheck, MessageCircle, ShieldCheck, Phone, Mail, Sparkles } from 'lucide-react';
 import { OPERATOR } from '@/lib/constants';
-import { getWhatsAppLink } from '@/lib/utils';
+import { getInquiryLink } from '@/lib/utils';
 
 export default function FinalCTA() {
   const finalCtaWhatsAppMsg =
@@ -52,25 +43,25 @@ export default function FinalCTA() {
               </Link>
 
               <a
-                href={getWhatsAppLink(finalCtaWhatsAppMsg)}
+                href={getInquiryLink(finalCtaWhatsAppMsg)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full sm:w-auto min-w-[200px] inline-flex items-center justify-center gap-2 px-7 py-4 rounded-full bg-[#25D366] hover:bg-[#20ba59] active:bg-[#1caa50] text-white font-extrabold text-base shadow-xl shadow-emerald-500/25 transition-all hover:scale-105 active:scale-95"
               >
                 <MessageCircle className="w-5 h-5 fill-current" />
-                <span>WhatsApp Us</span>
+                <span>Message Ibrahim</span>
               </a>
             </div>
 
             {/* Quick Contact Footer Strip */}
             <div className="mt-10 pt-6 border-t border-white/10 flex flex-wrap items-center justify-center gap-6 text-xs text-slate-300">
-              <a
+              {OPERATOR.phone && (<a
                 href={`tel:${OPERATOR.phone}`}
                 className="flex items-center gap-1.5 hover:text-white transition-colors"
               >
                 <Phone className="w-3.5 h-3.5 text-amber-400" />
                 <span>Call Guide: {OPERATOR.phone}</span>
-              </a>
+              </a>)}
               <span className="hidden sm:inline text-slate-500">•</span>
               <a
                 href={`mailto:${OPERATOR.email}`}

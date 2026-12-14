@@ -1,47 +1,23 @@
-'use client';
-
-import React, { useState, useMemo } from 'react';
+import { Breadcrumbs } from '@/components/seo/JsonLd';
+import type { Metadata } from 'next';
 import Link from 'next/link';
-import {
-  Compass,
-  ChevronRight,
-  ShieldCheck,
-  Award,
-  Users,
-  RotateCcw,
-  Frown,
-  MessageCircle,
-} from 'lucide-react';
-import { ALL_TOURS, TOUR_CATEGORIES, OPERATOR } from '@/lib/constants';
-import { getWhatsAppLink } from '@/lib/utils';
-import TourCard from '@/components/tours/TourCard';
+import { Compass, ChevronRight, ShieldCheck, Award, Users, MessageCircle } from 'lucide-react';
+import { INQUIRY_CHANNEL, TOUR_CATEGORIES } from '@/lib/constants';
+import { getInquiryLink } from '@/lib/utils';
+import TourCatalog from '@/components/tours/TourCatalog';
 
-const FILTER_CATEGORIES = ['All', ...TOUR_CATEGORIES];
+export const metadata: Metadata = {
+  alternates: { canonical: '/tours' },
+  title: 'Private Zanzibar tours',
+  description: 'Explore private Zanzibar excursions by category, duration and group size.',
+};
 
-export default function ToursPage() {
-  const [selectedCategory, setSelectedCategory] = useState<string>('All');
-
-  // Filter tours based on active category chip
-  const filteredTours = useMemo(() => {
-    if (selectedCategory === 'All') {
-      return ALL_TOURS;
-    }
-    return ALL_TOURS.filter((tour) => tour.category === selectedCategory);
-  }, [selectedCategory]);
-
-  // Compute count for each category
-  const categoryCounts = useMemo(() => {
-    const counts: Record<string, number> = {
-      All: ALL_TOURS.length,
-    };
-    TOUR_CATEGORIES.forEach((cat) => {
-      counts[cat] = ALL_TOURS.filter((t) => t.category === cat).length;
-    });
-    return counts;
-  }, []);
-
+export default async function ToursPage({ searchParams }: { searchParams: Promise<{ category?: string }> }) {
+  const { category } = await searchParams;
+  const initialCategory = TOUR_CATEGORIES.find(item => item === category) ?? 'All';
   return (
     <div className="bg-slate-50 min-h-screen">
+      <Breadcrumbs page="/tours" />
       {/* Header Banner Section */}
       <section className="relative bg-gradient-to-b from-sky-950 via-slate-900 to-slate-900 text-white pt-12 pb-20 px-4 sm:px-6 lg:px-8 overflow-hidden">
         {/* Decorative Lighting */}
@@ -96,87 +72,8 @@ export default function ToursPage() {
       </section>
 
       {/* Main Content Area */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-20 pb-20 space-y-10">
-        {/* Category Filter Chips Bar */}
-        <div className="bg-white rounded-3xl p-4 sm:p-6 border border-slate-200/80 shadow-sm">
-          <div className="flex items-center gap-2 overflow-x-auto pb-2 sm:pb-0 scrollbar-none">
-            {FILTER_CATEGORIES.map((cat) => {
-              const isSelected = selectedCategory === cat;
-              const count = categoryCounts[cat] || 0;
-              return (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setSelectedCategory(cat)}
-                  className={`px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition-all flex items-center gap-2 shrink-0 ${
-                    isSelected
-                      ? 'bg-sky-600 text-white shadow-md shadow-sky-600/25'
-                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200 active:scale-95'
-                  }`}
-                >
-                  <span>{cat === 'All' ? 'All Tours' : cat}</span>
-                  <span
-                    className={`text-[11px] px-2 py-0.5 rounded-full ${
-                      isSelected
-                        ? 'bg-sky-700 text-white'
-                        : 'bg-slate-200 text-slate-700'
-                    }`}
-                  >
-                    {count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Results Counter */}
-        <div className="flex items-center justify-between px-2 text-xs sm:text-sm text-slate-500 font-medium">
-          <span>
-            Showing <strong className="text-slate-900">{filteredTours.length}</strong> of{' '}
-            <strong className="text-slate-900">{ALL_TOURS.length}</strong> Zanzibar Excursions
-          </span>
-          {selectedCategory !== 'All' && (
-            <button
-              type="button"
-              onClick={() => setSelectedCategory('All')}
-              className="inline-flex items-center gap-1 text-xs font-bold text-sky-600 hover:text-sky-800"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>Show All</span>
-            </button>
-          )}
-        </div>
-
-        {/* Tours Grid */}
-        {filteredTours.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-            {filteredTours.map((tour) => (
-              <TourCard key={tour.id} tour={tour} />
-            ))}
-          </div>
-        ) : (
-          /* Empty State */
-          <div className="bg-white rounded-3xl p-12 text-center border border-slate-200 max-w-lg mx-auto shadow-sm space-y-4">
-            <div className="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center mx-auto text-slate-400">
-              <Frown className="w-8 h-8" />
-            </div>
-            <h2 className="text-xl font-bold text-slate-900">
-              No tours found in this category
-            </h2>
-            <p className="text-slate-500 text-sm">
-              There are currently no excursions matching the selected category.
-            </p>
-            <button
-              type="button"
-              onClick={() => setSelectedCategory('All')}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-sky-600 text-white font-bold text-xs shadow-md hover:bg-sky-700 transition-colors"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>View All Tours</span>
-            </button>
-          </div>
-        )}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-20 pb-20 space-y-10">
+        <TourCatalog key={initialCategory} initialCategory={initialCategory} />
 
         {/* Tailored Custom Combo Banner */}
         <section className="bg-gradient-to-r from-slate-900 via-sky-950 to-slate-900 rounded-3xl p-8 sm:p-12 text-white border border-slate-800 shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
@@ -188,12 +85,12 @@ export default function ToursPage() {
               Design your personalized Zanzibar itinerary
             </h2>
             <p className="text-slate-300 text-xs sm:text-sm">
-              Combine multiple sights into a single private day (e.g. Jozani Monkeys + Spice Farm + Sunset Dhow). Message Ibrahim directly on WhatsApp for custom pacing and pricing.
+              Combine multiple sights into a single private day (e.g. Jozani Monkeys + Spice Farm + Sunset Dhow). Message Ibrahim directly for custom pacing and pricing.
             </p>
           </div>
 
           <a
-            href={getWhatsAppLink(
+            href={getInquiryLink(
               'Hello Ibrahim! I would like to design a customized multi-tour package in Zanzibar.'
             )}
             target="_blank"
@@ -201,10 +98,10 @@ export default function ToursPage() {
             className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-[#25D366] hover:bg-[#20ba59] active:bg-[#1caa50] text-white font-bold text-sm shadow-xl shadow-emerald-600/30 transition-all shrink-0 hover:scale-105 active:scale-95"
           >
             <MessageCircle className="w-4 h-4 fill-current" />
-            <span>Customize on WhatsApp</span>
+            <span>Customize via {INQUIRY_CHANNEL}</span>
           </a>
         </section>
-      </main>
+      </div>
     </div>
   );
 }

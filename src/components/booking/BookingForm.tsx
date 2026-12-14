@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import {
@@ -10,20 +10,38 @@ import {
   MessageCircle,
   ShieldCheck,
   CheckCircle2,
-  Clock,
-  MapPin,
-  Users,
   AlertCircle,
-  Copy,
-  Check,
-  Sparkles,
-  Luggage,
-  Baby,
-  Globe2,
-  ArrowRight,
 } from 'lucide-react';
-import { ALL_TOURS, TRANSFER_ROUTES, OPERATOR } from '@/lib/constants';
-import { formatPrice, getWhatsAppLink } from '@/lib/utils';
+import { INQUIRY_CHANNEL, ALL_TOURS, TRANSFER_ROUTES } from '@/lib/constants';
+import { formatPrice, getInquiryLink } from '@/lib/utils';
+
+import type { Tour, TransferRoute } from '@/lib/types';
+import { describeTourEstimate, describeTransferEstimate, isVehicleTier, VEHICLE_LABELS, type VehicleTier } from '@/lib/pricing';
+
+import { todayInZanzibar, type BookingPayload } from '@/lib/booking';
+
+const fieldIds: Record<string, string> = {
+  tourSlug: 'select-tour',
+  routeId: 'select-route-template',
+  tourDate: 'tour-date',
+  tourTime: 'tour-time',
+  adults: 'adults-count',
+  children: 'children-count',
+  hotelLocation: 'hotel-location',
+  pickupLocation: 'pickup-location',
+  dropoffLocation: 'dropoff-location',
+  transportDate: 'transport-date',
+  transportTime: 'transport-time',
+  passengers: 'transport-passengers',
+  luggageCount: 'luggage-count',
+  fullName: 'full-name',
+  email: 'email-address',
+  phone: 'phone-number',
+  country: 'guest-country',
+  specialRequests: 'special-requests'
+};
+
+type Delivery = 'idle' | 'sending' | 'sent' | 'unconfigured' | 'uncertain' | 'failed' | 'validation_error' | 'draft';
 
 export default function BookingForm() {
   const searchParams = useSearchParams();
@@ -31,76 +49,79 @@ export default function BookingForm() {
   const queryTour = searchParams.get('tour');
   const queryRoute = searchParams.get('route') || searchParams.get('transfer');
 
+  const initialTour = ALL_TOURS.find(t => t.slug === queryTour || t.title === queryTour || t.title.split(' (')[0] === queryTour);
+  const initialRoute = TRANSFER_ROUTES.find(r => r.id === queryRoute || r.slug === queryRoute || `${r.origin} to ${r.destination}` === queryRoute);
+  if ((queryTour && !initialTour) || (queryRoute && !initialRoute)) {
+    return <p>This booking link is unavailable. <Link href="/book" className="underline">Choose a tour or transfer</Link></p>;
+  }
+  const vehicleParam = searchParams.get('vehicle');
+  const quotedVehicle = isVehicleTier(vehicleParam) ? vehicleParam : undefined;
+  return (
+    <BookingFields
+      key={searchParams.toString()}
+      tour={initialTour ?? ALL_TOURS[0]}
+      route={initialRoute ?? TRANSFER_ROUTES[0]}
+      transport={Boolean(queryRoute || queryType === 'transport' || queryType === 'transfer')}
+      quotedVehicle={quotedVehicle}
+    />
+  );
+}
+
+function BookingFields({ tour, route, transport, quotedVehicle }: {
+  tour: Tour;
+  route: TransferRoute;
+  transport: boolean;
+  quotedVehicle?: VehicleTier;
+}) {
   // Mode: 'tour' or 'transport'
   const [bookingType, setBookingType] = useState<'tour' | 'transport'>(
-    queryType === 'transport' || queryRoute ? 'transport' : 'tour'
+    transport ? 'transport' : 'tour'
   );
 
   // Tour form state
   const [selectedTourSlug, setSelectedTourSlug] = useState<string>(
-    queryTour || ALL_TOURS[0].slug
+    tour.slug
   );
   const [tourDate, setTourDate] = useState('');
-  const [tourTime, setTourTime] = useState('08:30 AM');
+  const [tourTime, setTourTime] = useState('08:30 AM (Standard)');
   const [adults, setAdults] = useState('2');
   const [children, setChildren] = useState('0');
   const [hotelLocation, setHotelLocation] = useState('');
 
   // Transport form state
   const [selectedRouteId, setSelectedRouteId] = useState<string>(
-    queryRoute || TRANSFER_ROUTES[0].id
+    route.id
   );
   const [pickupLocation, setPickupLocation] = useState(
-    TRANSFER_ROUTES[0].origin
+    route.origin
   );
   const [dropoffLocation, setDropoffLocation] = useState(
-    TRANSFER_ROUTES[0].destination
+    route.destination
   );
   const [transportDate, setTransportDate] = useState('');
   const [transportTime, setTransportTime] = useState('12:00 PM');
-  const [passengers, setPassengers] = useState('2');
-  const [luggageCount, setLuggageCount] = useState('2 Bags');
+  const [passengers, setPassengers] = useState(quotedVehicle ? '' : '2');
+  const [luggageCount, setLuggageCount] = useState('1-2 Bags');
 
   // Common contact state
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [country, setCountry] = useState('United Kingdom');
+  const [country, setCountry] = useState('');
   const [specialRequests, setSpecialRequests] = useState('');
 
   // Validation & Submission
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [isSubmitted, setIsSubmitted] = useState(false);
-  const [referenceCode, setReferenceCode] = useState('');
-  const [copied, setCopied] = useState(false);
+  const [delivery, setDelivery] = useState<Delivery>('idle');
+  const attemptKey = useRef<string | null>(null);
+  const sending = useRef(false);
+  const website = useRef<HTMLInputElement>(null);
 
-  // Sync with searchParams if they arrive/change
-  useEffect(() => {
-    if (queryType === 'transport' || queryRoute) {
-      setBookingType('transport');
-      if (queryRoute) {
-        const found = TRANSFER_ROUTES.find(
-          (r) =>
-            r.id === queryRoute ||
-            r.origin.toLowerCase().includes(queryRoute.toLowerCase()) ||
-            r.destination.toLowerCase().includes(queryRoute.toLowerCase())
-        );
-        if (found) {
-          setSelectedRouteId(found.id);
-          setPickupLocation(found.origin);
-          setDropoffLocation(found.destination);
-        }
-      }
-    } else if (queryTour) {
-      setBookingType('tour');
-      const foundTour = ALL_TOURS.find(
-        (t) => t.slug === queryTour || t.title.toLowerCase().includes(queryTour.toLowerCase())
-      );
-      if (foundTour) {
-        setSelectedTourSlug(foundTour.slug);
-      }
-    }
-  }, [queryType, queryTour, queryRoute]);
+  function edited() {
+    attemptKey.current = null;
+    setDelivery('idle');
+    setErrors({});
+  }
 
   // Handle route change
   const handleRouteChange = (routeId: string) => {
@@ -123,99 +144,72 @@ export default function BookingForm() {
     [selectedRouteId]
   );
 
-  // Live estimated starting price
-  const estimatedPrice = useMemo(() => {
+  const standardRoute = pickupLocation.trim() === currentRoute.origin && dropoffLocation.trim() === currentRoute.destination;
+  const transfer = describeTransferEstimate(currentRoute, Number(passengers), standardRoute, quotedVehicle);
+  const tourQuote = describeTourEstimate(currentTour.pricing, Number(adults), children === '' ? NaN : Number(children));
+  const estimateLabel = bookingType === 'tour' ? tourQuote.breakdown ?? tourQuote.label : transfer.label;
+  const vehicleLabel = transfer.vehicleLabel;
+
+  async function handleSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    if (sending.current) return;
+    sending.current = true;
+    setDelivery('sending');
+    attemptKey.current ??= crypto.randomUUID();
+    const common = { idempotencyKey: attemptKey.current, fullName, email, phone, country, specialRequests, website: website.current?.value };
+    const payload: BookingPayload = bookingType === 'tour'
+      ? { ...common, type: 'tour', tourSlug: selectedTourSlug, date: tourDate, time: tourTime, adults: Number(adults), children: Number(children), hotelLocation }
+      : { ...common, type: 'transport', routeId: selectedRouteId, date: transportDate, time: transportTime, passengers: Number(passengers), requestedVehicle: quotedVehicle, pickupLocation, dropoffLocation, luggageCount };
+    try {
+      const response = await fetch('/api/bookings', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
+      });
+      const result = await response.json();
+      if (response.status === 200 && result.status === 'sent') {
+        setDelivery('sent');
+      } else if (response.status === 503 && result.status === 'unconfigured') {
+        setDelivery('unconfigured');
+      } else if (response.status === 400 && result.status === 'validation_error') {
+        const issues: Record<string, string> = result.errors;
+        setErrors(issues);
+        setDelivery('validation_error');
+        requestAnimationFrame(() => {
+          const first = Object.keys(fieldIds).find(key => issues[key]);
+          document.getElementById(first ? fieldIds[first] : 'booking-feedback')?.focus();
+        });
+      } else {
+        setDelivery(response.status === 502 ? 'failed' : 'uncertain');
+      }
+    } catch {
+      setDelivery('uncertain');
+    } finally {
+      sending.current = false;
+    }
+  }
+
+  const bookingMessage = useMemo(() => {
     if (bookingType === 'tour') {
-      const numAdults = parseInt(adults, 10) || 2;
-      if (numAdults === 1) return currentTour.pricing.single;
-      if (numAdults === 2) return currentTour.pricing.couple;
-      if (numAdults >= 5 && currentTour.pricing.group5to10) {
-        return currentTour.pricing.group5to10 * numAdults;
-      }
-      return currentTour.pricing.couple;
-    } else {
-      const numPax = parseInt(passengers, 10) || 2;
-      if (numPax <= 3) return currentRoute.pricing.van1to3;
-      if (numPax <= 6) return currentRoute.pricing.van4to6;
-      if (numPax <= 12) return currentRoute.pricing.miniBus7to12;
-      return currentRoute.pricing.bigBus13to25;
-    }
-  }, [bookingType, currentTour, currentRoute, adults, passengers]);
-
-  // Validation function
-  const validateForm = () => {
-    const errs: Record<string, string> = {};
-
-    if (!fullName.trim()) {
-      errs.fullName = 'Full name is required';
-    }
-
-    if (!email.trim()) {
-      errs.email = 'Email address is required';
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      errs.email = 'Please enter a valid email address';
-    }
-
-    if (!phone.trim()) {
-      errs.phone = 'Phone or WhatsApp number is required for confirmation';
-    }
-
-    if (bookingType === 'tour') {
-      if (!tourDate) {
-        errs.tourDate = 'Please select your preferred tour date';
-      }
-      if (!hotelLocation.trim()) {
-        errs.hotelLocation = 'Please provide your hotel name or pickup area';
-      }
-    } else {
-      if (!transportDate) {
-        errs.transportDate = 'Please select your transfer date';
-      }
-      if (!pickupLocation.trim()) {
-        errs.pickupLocation = 'Pickup location is required';
-      }
-      if (!dropoffLocation.trim()) {
-        errs.dropoffLocation = 'Drop-off location is required';
-      }
-    }
-
-    setErrors(errs);
-    return Object.keys(errs).length === 0;
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!validateForm()) {
-      return;
-    }
-
-    // Generate reference code
-    const randomDigits = Math.floor(100000 + Math.random() * 900000);
-    const ref = `ZNZ-2026-${randomDigits}`;
-    setReferenceCode(ref);
-    setIsSubmitted(true);
-  };
-
-  const compiledWhatsAppText = useMemo(() => {
-    if (bookingType === 'tour') {
-      return `Hello Ibrahim! I have submitted a Tour Booking Request:
-• Ref: ${referenceCode}
+      return `Hello Ibrahim! I would like to request a tour:
+• Estimate: ${estimateLabel}${currentTour.startingPrice !== undefined ? '\n• Published package minimum: From ' + formatPrice(currentTour.startingPrice) : ''}
 • Tour: ${currentTour.title}
 • Date: ${tourDate} (${tourTime})
-• Guests: ${adults} Adults, ${children} Children
+• Guests: ${adults} ${adults === '1' ? 'adult' : 'adults'}, ${children} ${children === '1' ? 'child' : 'children'}
 • Hotel / Pickup: ${hotelLocation}
-• Guest Name: ${fullName} (${country})
-• WhatsApp: ${phone}
+• Guest Name: ${fullName}${country ? ` (${country})` : ''}
+• Email: ${email}
+• Contact number: ${phone}
 • Special Notes: ${specialRequests || 'None'}
 
 Please confirm availability and booking details!`;
     } else {
-      return `Hello Ibrahim! I have submitted a Transfer Booking Request:
-• Ref: ${referenceCode}
+      return `Hello Ibrahim! I would like to request a transfer:
+• Estimate: ${estimateLabel}${transfer.amount !== null ? ' per vehicle' : ''}
 • Route: ${pickupLocation} → ${dropoffLocation}
 • Date: ${transportDate} (${transportTime})
+• Vehicle: ${vehicleLabel}
 • Passengers: ${passengers} (${luggageCount})
-• Guest Name: ${fullName} (${country})
+• Guest Name: ${fullName}${country ? ` (${country})` : ''}
+• Email: ${email}
 • WhatsApp: ${phone}
 • Special Notes: ${specialRequests || 'None'}
 
@@ -223,7 +217,10 @@ Please confirm driver dispatch and booking details!`;
     }
   }, [
     bookingType,
-    referenceCode,
+    estimateLabel,
+    vehicleLabel,
+    transfer.amount,
+    email,
     currentTour,
     tourDate,
     tourTime,
@@ -242,14 +239,6 @@ Please confirm driver dispatch and booking details!`;
     luggageCount,
   ]);
 
-  const copyRefToClipboard = () => {
-    if (referenceCode) {
-      navigator.clipboard.writeText(referenceCode);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    }
-  };
-
   return (
     <div className="space-y-8">
       {/* 5. Clear Notice Box */}
@@ -260,118 +249,33 @@ Please confirm driver dispatch and booking details!`;
             Booking Request Only — Zero Online Payment
           </strong>
           <span className="text-amber-900 leading-relaxed">
-            This form is a booking request, not an instant credit-card charge. Ibrahim Tours Zanzibar will personally contact you via WhatsApp or Email to confirm availability and schedule. You pay on the day of the tour upon meeting your guide.
+            Ibrahim will confirm availability and the final price after reviewing your inquiry. Payment is due on arrival.
           </span>
         </div>
       </div>
 
-      {isSubmitted ? (
-        /* 6. Success State with Reference Code & Next Steps */
-        <div className="bg-white rounded-3xl p-6 sm:p-12 border border-slate-200/80 shadow-xl text-center space-y-8 animate-in fade-in">
-          <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto shadow-md">
-            <CheckCircle2 className="w-10 h-10" />
-          </div>
-
-          <div className="max-w-xl mx-auto space-y-2">
-            <span className="inline-block px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-bold uppercase tracking-wider mb-1">
-              Request Successfully Received
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-              Asante Sana, {fullName}!
-            </h2>
-            <p className="text-slate-600 text-xs sm:text-sm leading-relaxed">
-              We have received your booking request for{' '}
-              <strong className="text-slate-900">
-                {bookingType === 'tour' ? currentTour.title : `${pickupLocation} to ${dropoffLocation}`}
-              </strong>.
-            </p>
-          </div>
-
-          {/* Reference Code Card */}
-          <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200/90 max-w-md mx-auto flex items-center justify-between gap-4">
-            <div className="text-left">
-              <span className="text-[10px] font-bold uppercase text-slate-400 block tracking-wider">
-                Booking Reference Code
-              </span>
-              <span className="text-xl sm:text-2xl font-black text-sky-700 font-mono tracking-wide">
-                {referenceCode}
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={copyRefToClipboard}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-100 shadow-xs"
-            >
-              {copied ? (
-                <>
-                  <Check className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>Copied</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="w-3.5 h-3.5 text-slate-500" />
-                  <span>Copy</span>
-                </>
-              )}
-            </button>
-          </div>
-
-          {/* 3 Next Steps */}
-          <div className="max-w-xl mx-auto text-left space-y-3 pt-2">
-            <h3 className="font-extrabold text-sm text-slate-900 uppercase tracking-wider">
-              What Happens Next:
-            </h3>
-            <div className="space-y-2.5 text-xs sm:text-sm text-slate-600">
-              <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 flex items-start gap-3">
-                <div className="w-6 h-6 rounded-full bg-sky-100 text-sky-700 flex items-center justify-center font-bold text-xs shrink-0">
-                  1
-                </div>
-                <div>
-                  <strong className="text-slate-900 block">Manual Availability Check:</strong>
-                  Ibrahim checks boat captain and vehicle schedules for your requested date.
-                </div>
-              </div>
-
-              <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 flex items-start gap-3">
-                <div className="w-6 h-6 rounded-full bg-sky-100 text-sky-700 flex items-center justify-center font-bold text-xs shrink-0">
-                  2
-                </div>
-                <div>
-                  <strong className="text-slate-900 block">Confirmation Voucher:</strong>
-                  You will receive a confirmation message on WhatsApp or Email with pickup details and driver contact.
-                </div>
-              </div>
-
-              <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 flex items-start gap-3">
-                <div className="w-6 h-6 rounded-full bg-sky-100 text-sky-700 flex items-center justify-center font-bold text-xs shrink-0">
-                  3
-                </div>
-                <div>
-                  <strong className="text-slate-900 block">Pay on Arrival:</strong>
-                  No card charges online. Pay directly upon meeting your guide (Cash in USD/EUR/GBP/TZS or M-Pesa).
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Instant WhatsApp Confirmation Button */}
+      {['sent', 'unconfigured', 'draft'].includes(delivery) ? (
+        <div className="rounded-3xl bg-white p-8 text-center shadow-lg" aria-live="polite">
+          <h2 className="text-2xl font-bold">{delivery === 'sent' ? 'Inquiry sent. Ibrahim will confirm availability.' : 'Booking message prepared'}</h2>
+          {delivery !== 'sent' && <p className="my-4">Review your details, then send the message via {INQUIRY_CHANNEL} so Ibrahim can confirm availability.</p>}
+          <pre className="mx-auto max-w-xl whitespace-pre-wrap rounded-xl bg-slate-50 p-4 text-left font-sans text-sm">{bookingMessage}</pre>
           <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3 max-w-lg mx-auto">
             <a
-              href={getWhatsAppLink(compiledWhatsAppText)}
+              href={getInquiryLink(bookingMessage)}
               target="_blank"
               rel="noopener noreferrer"
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-[#25D366] hover:bg-[#20ba59] active:bg-[#1caa50] text-white font-black text-sm shadow-xl shadow-emerald-500/25 hover:scale-105 active:scale-95 transition-all text-center"
             >
               <MessageCircle className="w-5 h-5 fill-current" />
-              <span>Confirm Instantly on WhatsApp</span>
+              <span>{INQUIRY_CHANNEL === 'email' ? 'Open email draft' : 'Open WhatsApp to send'}</span>
             </a>
 
             <button
               type="button"
-              onClick={() => setIsSubmitted(false)}
+              onClick={() => setDelivery('idle')}
               className="w-full sm:w-auto px-5 py-3 rounded-full text-xs font-bold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200"
             >
-              Submit Another Request
+              Edit request
             </button>
           </div>
         </div>
@@ -388,7 +292,7 @@ Please confirm driver dispatch and booking details!`;
               <div className="grid grid-cols-2 gap-3 p-1.5 bg-slate-100 rounded-2xl">
                 <button
                   type="button"
-                  onClick={() => setBookingType('tour')}
+                  disabled={delivery === 'sending'} onClick={() => { if (bookingType !== 'tour') edited(); setBookingType('tour'); }}
                   className={`py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center gap-2 ${
                     bookingType === 'tour'
                       ? 'bg-white text-sky-700 shadow-md'
@@ -401,7 +305,7 @@ Please confirm driver dispatch and booking details!`;
 
                 <button
                   type="button"
-                  onClick={() => setBookingType('transport')}
+                  disabled={delivery === 'sending'} onClick={() => { if (bookingType !== 'transport') edited(); setBookingType('transport'); }}
                   className={`py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center gap-2 ${
                     bookingType === 'transport'
                       ? 'bg-white text-sky-700 shadow-md'
@@ -414,7 +318,9 @@ Please confirm driver dispatch and booking details!`;
               </div>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-6" noValidate>
+            <form onSubmit={handleSubmit} onChange={edited}>
+              <fieldset disabled={delivery === 'sending'} className="space-y-6">
+                <input ref={website} name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
               {/* Tour Specific Fields */}
               {bookingType === 'tour' && (
                 <div className="space-y-5 pt-2 border-t border-slate-100">
@@ -449,6 +355,7 @@ Please confirm driver dispatch and booking details!`;
                       </label>
                       <input
                         type="date"
+                        min={todayInZanzibar()}
                         id="tour-date"
                         required
                         value={tourDate}
@@ -495,22 +402,11 @@ Please confirm driver dispatch and booking details!`;
                       >
                         Adults (12+ yrs)
                       </label>
-                      <select
+                      <input type="number" min={1} step={1} required
                         id="adults-count"
                         value={adults}
                         onChange={(e) => setAdults(e.target.value)}
-                        className="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
-                      >
-                        <option value="1">1 Person (Solo)</option>
-                        <option value="2">2 Persons (Couple)</option>
-                        <option value="3">3 Persons</option>
-                        <option value="4">4 Persons</option>
-                        <option value="5">5 Persons</option>
-                        <option value="6">6 Persons</option>
-                        <option value="8">8 Persons</option>
-                        <option value="10">10 Persons</option>
-                        <option value="15">15+ Persons</option>
-                      </select>
+                        className="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
                     </div>
 
                     <div>
@@ -520,17 +416,11 @@ Please confirm driver dispatch and booking details!`;
                       >
                         Children (0–11 yrs)
                       </label>
-                      <select
+                      <input type="number" min={0} step={1} required
                         id="children-count"
                         value={children}
                         onChange={(e) => setChildren(e.target.value)}
-                        className="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
-                      >
-                        <option value="0">0 Children</option>
-                        <option value="1">1 Child</option>
-                        <option value="2">2 Children</option>
-                        <option value="3">3+ Children</option>
-                      </select>
+                        className="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
                     </div>
                   </div>
 
@@ -650,6 +540,7 @@ Please confirm driver dispatch and booking details!`;
                       </label>
                       <input
                         type="date"
+                        min={todayInZanzibar()}
                         id="transport-date"
                         required
                         value={transportDate}
@@ -692,21 +583,11 @@ Please confirm driver dispatch and booking details!`;
                       >
                         Passengers
                       </label>
-                      <select
+                      <input type="number" min={1} step={1} required
                         id="transport-passengers"
                         value={passengers}
                         onChange={(e) => setPassengers(e.target.value)}
-                        className="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
-                      >
-                        <option value="1">1 Passenger</option>
-                        <option value="2">2 Passengers</option>
-                        <option value="3">3 Passengers (Van 1-3)</option>
-                        <option value="4">4 Passengers (Van 4-6)</option>
-                        <option value="6">6 Passengers (Van 4-6)</option>
-                        <option value="8">8 Passengers (Mini Bus)</option>
-                        <option value="12">12 Passengers (Mini Bus)</option>
-                        <option value="20">20 Passengers (Big Bus)</option>
-                      </select>
+                        className="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
                     </div>
 
                     <div>
@@ -845,7 +726,7 @@ Please confirm driver dispatch and booking details!`;
                     Special Requests / Dietary Needs
                   </label>
                   <textarea
-                    id="special-requests"
+                    id="special-requests" maxLength={1000}
                     rows={2}
                     value={specialRequests}
                     onChange={(e) => setSpecialRequests(e.target.value)}
@@ -855,18 +736,26 @@ Please confirm driver dispatch and booking details!`;
                 </div>
               </div>
 
-              {/* Submit Buttons */}
+              <div id="booking-feedback" tabIndex={-1} aria-live="polite">
+                {delivery === 'sending' && 'Sending inquiry…'}
+                {delivery === 'validation_error' && Object.values(errors).join('. ')}
+                {delivery === 'uncertain' && "We couldn't verify whether your inquiry was sent."}
+                {delivery === 'failed' && 'Email delivery failed. Retry or send your draft directly.'}
+              </div>
+              {(delivery === 'failed' || delivery === 'uncertain') && (
+                <button type="button" onClick={() => setDelivery('draft')} className="underline">Open manual draft</button>
+              )}
               <div className="pt-4 flex flex-col sm:flex-row gap-3.5">
                 <button
                   type="submit"
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-2xl bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-700 hover:to-blue-700 text-white font-extrabold text-sm shadow-lg shadow-sky-600/25 active:scale-95 transition-all text-center"
                 >
                   <CalendarCheck className="w-5 h-5" />
-                  <span>Submit Booking Request</span>
+                  <span>{delivery === 'uncertain' || delivery === 'failed' ? 'Retry' : 'Send inquiry'}</span>
                 </button>
 
                 <a
-                  href={getWhatsAppLink(
+                  href={getInquiryLink(
                     `Hello Ibrahim! I would like to book ${
                       bookingType === 'tour' ? currentTour.title : `${pickupLocation} to ${dropoffLocation}`
                     }. Can you check availability?`
@@ -876,9 +765,10 @@ Please confirm driver dispatch and booking details!`;
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-2xl bg-[#25D366] hover:bg-[#20ba59] active:bg-[#1caa50] text-white font-extrabold text-sm shadow-lg shadow-emerald-500/25 active:scale-95 transition-all text-center"
                 >
                   <MessageCircle className="w-5 h-5 fill-current" />
-                  <span>Inquire on WhatsApp</span>
+                  <span>Inquire via {INQUIRY_CHANNEL}</span>
                 </a>
               </div>
+              </fieldset>
             </form>
           </div>
 
@@ -895,11 +785,13 @@ Please confirm driver dispatch and booking details!`;
                 <span className="text-xs text-slate-500 mt-1 block">
                   {bookingType === 'tour'
                     ? `${currentTour.category} • ${currentTour.duration}`
-                    : `Direct Transfer • Est. ${currentRoute.durationEstimate}`}
+                    : `${vehicleLabel} • ${transfer.showDuration ? currentRoute.durationEstimate : 'Quote on request'}`}
                 </span>
               </div>
 
-              {/* Estimated Price Box */}
+              {bookingType === 'transport' && transfer.upgradedFrom && <p role="status">Upgraded from {VEHICLE_LABELS[transfer.upgradedFrom]} to {vehicleLabel} for {passengers} passengers.</p>}
+              {bookingType === 'tour' && currentTour.startingPrice !== undefined && <p>From {formatPrice(currentTour.startingPrice)} · published package minimum</p>}
+
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-baseline justify-between">
                 <div>
                   <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
@@ -907,10 +799,10 @@ Please confirm driver dispatch and booking details!`;
                   </span>
                   <div className="flex items-baseline gap-1">
                     <span className="text-2xl font-black text-slate-900">
-                      {formatPrice(estimatedPrice)}
+                      {estimateLabel}
                     </span>
                     <span className="text-xs text-slate-500 font-medium">
-                      {bookingType === 'tour' ? 'total estimate' : 'total per vehicle'}
+                      {bookingType === 'transport' && transfer.amount !== null && 'total per vehicle'}
                     </span>
                   </div>
                 </div>
@@ -962,7 +854,7 @@ Please confirm driver dispatch and booking details!`;
                 </div>
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                  <span>Instant support via WhatsApp</span>
+                  <span>Contact Ibrahim via {INQUIRY_CHANNEL}</span>
                 </div>
               </div>
             </div>

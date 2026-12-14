@@ -4,6 +4,7 @@ import './globals.css';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import MobileStickyBar from '@/components/layout/MobileStickyBar';
+import { PREVIEW_IMAGE, SITE_URL } from '@/lib/site';
 import { OPERATOR } from '@/lib/constants';
 
 const inter = Inter({
@@ -20,13 +21,13 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://ibrahimtours.co.tz'),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: `${OPERATOR.businessName} | Private Tours, Excursions & Airport Transfers in Zanzibar`,
     template: `%s | ${OPERATOR.businessName}`,
   },
   description:
-    'Book authentic private tours, dolphin safaris, spice farm visits, and reliable airport transfers in Zanzibar with Ibrahim. Local licensed guide with 10+ years experience, transparent USD pricing, and flexible WhatsApp booking with no online prepayment required.',
+    'Book authentic private tours, dolphin safaris, spice farm visits, and reliable airport transfers in Zanzibar with Ibrahim. Local licensed guide with 10+ years experience, transparent USD pricing, and direct booking inquiries with no online prepayment required.',
   keywords: [
     'Zanzibar Tours',
     'Ibrahim Tours Zanzibar',
@@ -38,19 +39,19 @@ export const metadata: Metadata = {
     'Prison Island Giant Tortoises',
     'Jozani Forest Red Colobus',
   ],
-  authors: [{ name: OPERATOR.name, url: 'https://ibrahimtours.co.tz' }],
+  authors: [{ name: OPERATOR.name, url: SITE_URL }],
   creator: OPERATOR.businessName,
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    url: 'https://ibrahimtours.co.tz',
+    url: './',
     siteName: OPERATOR.businessName,
     title: `${OPERATOR.businessName} | Your Trusted Local Guide in Zanzibar`,
     description:
-      'Private island tours, dhow cruises, and airport transfers across Zanzibar. Certified local guide, clear pricing, and instant WhatsApp booking.',
+      'Private island tours, dhow cruises, and airport transfers across Zanzibar. Certified local guide, clear pricing, and direct booking inquiries.',
     images: [
       {
-        url: '/images/safari-blue.webp',
+        url: PREVIEW_IMAGE,
         width: 1200,
         height: 630,
         alt: `${OPERATOR.businessName} - Zanzibar Island Tours`,
@@ -61,8 +62,8 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: `${OPERATOR.businessName} | Zanzibar Private Tours`,
     description:
-      'Explore Zanzibar with licensed local guide Ibrahim. Book private tours and transfers directly on WhatsApp.',
-    images: ['/images/safari-blue.webp'],
+      'Explore Zanzibar with licensed local guide Ibrahim. Book private tours and transfers directly with Ibrahim.',
+    images: [PREVIEW_IMAGE],
   },
   robots: {
     index: true,

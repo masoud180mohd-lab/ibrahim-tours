@@ -1,4 +1,7 @@
-import React from 'react';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { SITE_URL } from '@/lib/site';
+import { OPERATOR } from '@/lib/constants';
+
 import Hero from '@/components/home/Hero';
 import TrustIntro from '@/components/home/TrustIntro';
 import FeaturedTours from '@/components/home/FeaturedTours';
@@ -8,10 +11,13 @@ import ReviewsPreview from '@/components/home/ReviewsPreview';
 import WhyChooseOperator from '@/components/home/WhyChooseOperator';
 import FinalCTA from '@/components/home/FinalCTA';
 
+export const metadata = { alternates: { canonical: '/' } };
+
 export default function HomePage() {
   return (
     <div className="flex flex-col min-h-screen">
       {/* 1. Full-Width Tropical Hero */}
+      <JsonLd data={{ '@context': 'https://schema.org', '@type': 'TravelAgency', name: OPERATOR.businessName, url: SITE_URL, email: OPERATOR.email, ...(OPERATOR.phone && { telephone: OPERATOR.phone }) }} />
       <Hero />
 
       {/* 2. Meet Ibrahim Trust Intro Card */}

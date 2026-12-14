@@ -1,4 +1,3 @@
-import React from 'react';
 import Link from 'next/link';
 import {
   Compass,
@@ -9,12 +8,10 @@ import {
   ShieldCheck,
   Award,
   Globe2,
-  CalendarCheck,
-  ChevronRight,
   Heart,
 } from 'lucide-react';
-import { OPERATOR, FEATURED_PACKAGES } from '@/lib/constants';
-import { getWhatsAppLink } from '@/lib/utils';
+import { INQUIRY_CHANNEL, OPERATOR, FEATURED_PACKAGES } from '@/lib/constants';
+import { getInquiryLink } from '@/lib/utils';
 
 export default function Footer() {
   return (
@@ -29,7 +26,7 @@ export default function Footer() {
               aria-label="Ibrahim Tours Zanzibar Homepage"
             >
               <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-sky-600 to-blue-700 flex items-center justify-center text-white shadow-md shadow-sky-500/20 group-hover:scale-105 transition-transform">
-                <Compass className="w-6 h-6 animate-[spin_16s_linear_infinite]" />
+                <Compass className="w-6 h-6 motion-safe:animate-[spin_16s_linear_infinite]" />
               </div>
               <div className="flex flex-col">
                 <span className="font-extrabold text-lg text-white group-hover:text-sky-400 transition-colors leading-tight">
@@ -163,7 +160,7 @@ export default function Footer() {
                 <span>{OPERATOR.location}</span>
               </li>
 
-              <li className="flex items-center gap-2.5">
+              {OPERATOR.phone && (<li className="flex items-center gap-2.5">
                 <Phone className="w-4 h-4 text-sky-400 shrink-0" />
                 <a
                   href={`tel:${OPERATOR.phone}`}
@@ -171,7 +168,7 @@ export default function Footer() {
                 >
                   {OPERATOR.phone}
                 </a>
-              </li>
+              </li>)}
 
               <li className="flex items-center gap-2.5">
                 <Mail className="w-4 h-4 text-sky-400 shrink-0" />
@@ -191,13 +188,13 @@ export default function Footer() {
 
             <div className="pt-2">
               <a
-                href={getWhatsAppLink()}
+                href={getInquiryLink()}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2 w-full py-3 px-4 rounded-2xl bg-[#25D366] hover:bg-[#20ba59] active:bg-[#1caa50] text-white font-extrabold text-xs shadow-md transition-all active:scale-95 text-center"
               >
                 <MessageCircle className="w-4 h-4 fill-current" />
-                <span>Chat on WhatsApp</span>
+                <span>Contact us via {INQUIRY_CHANNEL}</span>
               </a>
             </div>
           </div>

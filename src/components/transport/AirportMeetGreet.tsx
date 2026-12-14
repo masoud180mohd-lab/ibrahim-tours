@@ -1,13 +1,4 @@
-import React from 'react';
-import {
-  Plane,
-  Clock,
-  Luggage,
-  ShieldCheck,
-  CheckCircle2,
-  Smile,
-  Sparkles,
-} from 'lucide-react';
+import { Plane, Clock, Luggage, Smile, Sparkles } from 'lucide-react';
 
 export default function AirportMeetGreet() {
   return (

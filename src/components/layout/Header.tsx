@@ -1,20 +1,11 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import {
-  Compass,
-  MessageCircle,
-  Menu,
-  X,
-  Phone,
-  CalendarCheck,
-  MapPin,
-  ShieldCheck,
-} from 'lucide-react';
+import { Compass, MessageCircle, Menu, X, CalendarCheck } from 'lucide-react';
 import { OPERATOR } from '@/lib/constants';
-import { getWhatsAppLink } from '@/lib/utils';
+import { getInquiryLink } from '@/lib/utils';
 import MobileMenu from './MobileMenu';
 
 const NAV_LINKS = [
@@ -31,6 +22,8 @@ export default function Header() {
   const pathname = usePathname();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  const closeMenu = useCallback(() => setIsMobileMenuOpen(false), []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -58,7 +51,7 @@ export default function Header() {
               aria-label="Ibrahim Tours Zanzibar - Home"
             >
               <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-sky-600 via-sky-500 to-blue-700 flex items-center justify-center text-white shadow-md shadow-sky-500/20 group-hover:scale-105 transition-transform duration-200">
-                <Compass className="w-6 h-6 animate-[spin_12s_linear_infinite]" />
+                <Compass className="w-6 h-6 motion-safe:animate-[spin_12s_linear_infinite]" />
               </div>
               <div className="flex flex-col">
                 <span className="font-extrabold text-base sm:text-lg tracking-tight text-slate-900 group-hover:text-sky-600 transition-colors leading-tight">
@@ -99,14 +92,14 @@ export default function Header() {
             <div className="hidden sm:flex items-center gap-3">
               {/* WhatsApp Direct Action */}
               <a
-                href={getWhatsAppLink()}
+                href={getInquiryLink()}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-1.5 h-10 px-3.5 rounded-full bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200/80 text-xs font-bold shadow-2xs transition-all active:scale-95 focus-visible:ring-2 focus-visible:ring-emerald-500"
-                aria-label="Direct WhatsApp Chat with Ibrahim"
+                aria-label="Message Ibrahim"
               >
                 <MessageCircle className="w-4 h-4 text-emerald-600 fill-current" />
-                <span className="hidden md:inline">WhatsApp Us</span>
+                <span className="hidden md:inline">Message Ibrahim</span>
               </a>
 
               {/* Book Now Primary Button */}
@@ -122,11 +115,11 @@ export default function Header() {
             {/* Mobile Actions: WhatsApp Icon + Hamburger Trigger */}
             <div className="flex sm:hidden items-center gap-2">
               <a
-                href={getWhatsAppLink()}
+                href={getInquiryLink()}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-10 h-10 rounded-full bg-[#25D366] text-white flex items-center justify-center shadow-xs transition-transform active:scale-95"
-                aria-label="Open WhatsApp Chat"
+                aria-label="Message Ibrahim"
               >
                 <MessageCircle className="w-5 h-5 fill-current" />
               </a>
@@ -152,7 +145,7 @@ export default function Header() {
       {/* Slide-down Mobile Menu Drawer */}
       <MobileMenu
         isOpen={isMobileMenuOpen}
-        onClose={() => setIsMobileMenuOpen(false)}
+        onClose={closeMenu}
         links={NAV_LINKS}
       />
     </>

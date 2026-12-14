@@ -1,4 +1,4 @@
-import React from 'react';
+import { Breadcrumbs } from '@/components/seo/JsonLd';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
@@ -8,18 +8,17 @@ import {
   CalendarCheck,
   MessageCircle,
   ChevronRight,
-  ShieldCheck,
   CheckCircle,
   Sparkles,
-  Users,
 } from 'lucide-react';
-import { OPERATOR, REVIEWS } from '@/lib/constants';
-import { getWhatsAppLink } from '@/lib/utils';
+import { INQUIRY_CHANNEL, REVIEWS, FEATURED_RATING } from '@/lib/constants';
+import { getInquiryLink } from '@/lib/utils';
 
 export const metadata: Metadata = {
-  title: 'Guest Reviews & 5-Star Testimonials | Ibrahim Tours Zanzibar',
+  alternates: { canonical: '/reviews' },
+  title: 'Guest Reviews',
   description:
-    'Read verified 5-star traveler reviews for Ibrahim Tours Zanzibar. International travelers from the UK, Italy, Sweden, and around the world share their authentic private tour experiences.',
+    'Read featured traveler reviews for Ibrahim Tours Zanzibar. International travelers from the UK, Italy, Sweden, and around the world share their authentic private tour experiences.',
 };
 
 export default function ReviewsPage() {
@@ -28,6 +27,7 @@ export default function ReviewsPage() {
 
   return (
     <div className="bg-slate-50 min-h-screen">
+      <Breadcrumbs page="/reviews" />
       {/* 1. Header Banner */}
       <section className="relative bg-gradient-to-b from-sky-950 via-slate-900 to-slate-900 text-white pt-12 pb-20 px-4 sm:px-6 lg:px-8 overflow-hidden">
         <div className="absolute top-0 right-1/4 w-96 h-96 bg-sky-500/15 rounded-full blur-3xl pointer-events-none" />
@@ -49,7 +49,7 @@ export default function ReviewsPage() {
           <div className="max-w-3xl">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/20 border border-amber-400/30 text-amber-200 text-xs font-bold uppercase tracking-wider mb-4">
               <Sparkles className="w-4 h-4 text-amber-400" />
-              <span>100% 5-Star Traveler Satisfaction</span>
+              <span>Featured guest stories</span>
             </div>
 
             <h1 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight">
@@ -64,12 +64,12 @@ export default function ReviewsPage() {
       </section>
 
       {/* Main Content Layout */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-20 pb-24 space-y-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-20 pb-24 space-y-16">
         {/* 2. Rating Summary Overview Card */}
         <div className="bg-white rounded-3xl p-6 sm:p-10 border border-slate-200/80 shadow-xl flex flex-col md:flex-row items-center justify-between gap-8">
           <div className="flex flex-col sm:flex-row items-center gap-6 text-center sm:text-left">
             <div className="w-24 h-24 rounded-3xl bg-amber-50 border border-amber-200/60 flex flex-col items-center justify-center text-amber-600 shadow-sm shrink-0">
-              <span className="text-4xl font-black leading-none">5.0</span>
+              <span className="text-4xl font-black leading-none">{FEATURED_RATING}</span>
               <span className="text-[11px] font-bold text-amber-800 uppercase tracking-wider mt-1">
                 Out of 5.0
               </span>
@@ -82,10 +82,10 @@ export default function ReviewsPage() {
                 ))}
               </div>
               <h2 className="text-xl font-extrabold text-slate-900">
-                Over 250+ Verified Traveler Reviews
+                {REVIEWS.length} featured traveler reviews
               </h2>
               <p className="text-xs sm:text-sm text-slate-500">
-                100% genuine feedback across Safari Blue, Stone Town, Mnemba Snorkeling, and Private Island Transfers.
+                Guest experiences across Safari Blue, Stone Town, Mnemba Snorkeling, and Private Island Transfers.
               </p>
             </div>
           </div>
@@ -100,13 +100,13 @@ export default function ReviewsPage() {
             </Link>
 
             <a
-              href={getWhatsAppLink(reviewInquiryMsg)}
+              href={getInquiryLink(reviewInquiryMsg)}
               target="_blank"
               rel="noopener noreferrer"
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#25D366] hover:bg-[#20ba59] text-white font-bold text-xs sm:text-sm shadow-md transition-all active:scale-95 text-center"
             >
               <MessageCircle className="w-4 h-4 fill-current" />
-              <span>Chat on WhatsApp</span>
+              <span>Contact us via {INQUIRY_CHANNEL}</span>
             </a>
           </div>
         </div>
@@ -133,7 +133,7 @@ export default function ReviewsPage() {
                 </span>
 
                 <p className="text-slate-600 text-xs sm:text-sm leading-relaxed italic">
-                  "{rev.content}"
+                  &quot;{rev.content}&quot;
                 </p>
               </div>
 
@@ -153,7 +153,7 @@ export default function ReviewsPage() {
                   </span>
                   <span className="text-[10px] text-emerald-700 font-extrabold flex items-center gap-1 justify-end mt-0.5 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/60">
                     <CheckCircle className="w-3 h-3 text-emerald-600" />
-                    Verified Guest
+                    Featured guest
                   </span>
                 </div>
               </div>
@@ -183,7 +183,7 @@ export default function ReviewsPage() {
             <span>Request Your Dates</span>
           </Link>
         </section>
-      </main>
+      </div>
     </div>
   );
 }

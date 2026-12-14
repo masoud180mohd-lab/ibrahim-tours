@@ -1,26 +1,16 @@
 'use client';
 
-import React, { useState, useMemo, useEffect } from 'react';
-import { useSearchParams } from 'next/navigation';
-import { Compass, RotateCcw, Frown } from 'lucide-react';
+import { useState, useMemo } from 'react';
+import { RotateCcw, Frown } from 'lucide-react';
 import { ALL_TOURS, TOUR_CATEGORIES } from '@/lib/constants';
 import TourCard from './TourCard';
 import TourFilterBar from './TourFilterBar';
 
-export default function TourCatalog() {
-  const searchParams = useSearchParams();
-  const categoryParam = searchParams.get('category');
+export default function TourCatalog({ initialCategory }: { initialCategory: string }) {
 
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<string>('All');
+  const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory);
   const [selectedDuration, setSelectedDuration] = useState<string>('All');
-
-  // Sync category from URL parameter if present
-  useEffect(() => {
-    if (categoryParam && TOUR_CATEGORIES.includes(categoryParam as any)) {
-      setSelectedCategory(categoryParam);
-    }
-  }, [categoryParam]);
 
   // Compute category counts
   const categoryCounts = useMemo(() => {
@@ -120,7 +110,7 @@ export default function TourCatalog() {
             No matching tours found
           </h3>
           <p className="text-slate-500 text-sm">
-            We couldn't find any excursions matching your current filters or search terms. Try clearing your search or exploring all categories.
+            We couldn&apos;t find any excursions matching your current filters or search terms. Try clearing your search or exploring all categories.
           </p>
           <button
             type="button"

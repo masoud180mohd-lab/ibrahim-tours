@@ -1,46 +1,29 @@
-'use client';
-
-import React, { useState } from 'react';
+import { Breadcrumbs } from '@/components/seo/JsonLd';
+import type { Metadata } from 'next';
+import ContactForm from '@/components/contact/ContactForm';
 import Link from 'next/link';
 import {
-  Compass,
   Phone,
   Mail,
   MapPin,
   MessageCircle,
   ChevronRight,
-  ShieldCheck,
   Clock,
   Globe2,
-  Send,
-  CheckCircle2,
-  Sparkles,
 } from 'lucide-react';
 import { OPERATOR } from '@/lib/constants';
-import { getWhatsAppLink } from '@/lib/utils';
+import { getInquiryLink } from '@/lib/utils';
+
+export const metadata: Metadata = {
+  alternates: { canonical: '/contact' },
+  title: 'Contact Ibrahim',
+  description: 'Contact your Zanzibar guide about pickup, tour dates and private transfers.',
+};
 
 export default function ContactPage() {
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
-  const [message, setMessage] = useState('');
-  const [submitted, setSubmitted] = useState(false);
-
-  const handleFormSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setSubmitted(true);
-  };
-
-  const dynamicWhatsAppLink = getWhatsAppLink(
-    name
-      ? `Hello Ibrahim! My name is ${name}. Phone: ${phone || 'N/A'}. Email: ${email || 'N/A'}. Message: ${
-          message || 'I would like to inquire about tours and transfers in Zanzibar.'
-        }`
-      : message || 'Hello Ibrahim! I would like to inquire about tours and transfers in Zanzibar.'
-  );
-
   return (
     <div className="bg-slate-50 min-h-screen">
+      <Breadcrumbs page="/contact" />
       {/* 1. Header Banner */}
       <section className="relative bg-gradient-to-b from-sky-950 via-slate-900 to-slate-900 text-white pt-12 pb-20 px-4 sm:px-6 lg:px-8 overflow-hidden">
         <div className="absolute top-0 right-1/4 w-96 h-96 bg-sky-500/15 rounded-full blur-3xl pointer-events-none" />
@@ -62,7 +45,7 @@ export default function ContactPage() {
           <div className="max-w-3xl">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 text-xs font-bold uppercase tracking-wider mb-4">
               <MessageCircle className="w-4 h-4 text-emerald-400" />
-              <span>Direct WhatsApp & Phone Support</span>
+              <span>Contact Ibrahim</span>
             </div>
 
             <h1 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight">
@@ -77,7 +60,7 @@ export default function ContactPage() {
       </section>
 
       {/* Main Content Layout */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-20 pb-24 space-y-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-20 pb-24 space-y-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           {/* Contact Details Column (5 cols) */}
           <div className="lg:col-span-5 space-y-6">
@@ -94,12 +77,12 @@ export default function ContactPage() {
               {/* Response Time Note */}
               <div className="p-3.5 rounded-2xl bg-sky-50 border border-sky-100 flex items-center gap-2.5 text-xs text-sky-900 font-medium">
                 <Clock className="w-4 h-4 text-sky-600 shrink-0" />
-                <span>We usually reply within a few hours (instant on WhatsApp).</span>
+                <span>We usually reply within a few hours.</span>
               </div>
 
               <ul className="space-y-4 text-sm">
                 {/* WhatsApp Button Card */}
-                <li className="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex items-start justify-between gap-3">
+                {OPERATOR.whatsapp && (<li className="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex items-start justify-between gap-3">
                   <div className="flex items-start gap-3">
                     <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
                       <MessageCircle className="w-5 h-5 fill-current" />
@@ -114,17 +97,17 @@ export default function ContactPage() {
                     </div>
                   </div>
                   <a
-                    href={getWhatsAppLink()}
+                    href={getInquiryLink()}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="px-3.5 py-2 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-white text-xs font-bold shadow-xs shrink-0 transition-colors"
                   >
                     Open WhatsApp
                   </a>
-                </li>
+                </li>)}
 
                 {/* Call Button Card */}
-                <li className="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex items-start justify-between gap-3">
+                {OPERATOR.phone && (<li className="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex items-start justify-between gap-3">
                   <div className="flex items-start gap-3">
                     <div className="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
                       <Phone className="w-5 h-5" />
@@ -144,7 +127,7 @@ export default function ContactPage() {
                   >
                     Call Now
                   </a>
-                </li>
+                </li>)}
 
                 {/* Email Button Card */}
                 <li className="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex items-start justify-between gap-3">
@@ -202,150 +185,9 @@ export default function ContactPage() {
           </div>
 
           {/* Contact Form UI Only (7 cols) */}
-          <div className="lg:col-span-7">
-            <div className="bg-white rounded-3xl p-7 sm:p-10 border border-slate-200/80 shadow-md space-y-6">
-              <div>
-                <span className="text-xs font-bold text-sky-600 uppercase tracking-wider block">
-                  Online Inquiry
-                </span>
-                <h2 className="text-xl font-extrabold text-slate-900 tracking-tight">
-                  Send a Direct Message
-                </h2>
-                <p className="text-slate-500 text-xs sm:text-sm mt-1">
-                  Fill in your details below to prepare an instant WhatsApp or inquiry message.
-                </p>
-              </div>
-
-              {submitted ? (
-                <div className="p-8 rounded-2xl bg-emerald-50 border border-emerald-200 text-center space-y-4 animate-in fade-in">
-                  <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
-                    <CheckCircle2 className="w-8 h-8" />
-                  </div>
-                  <h3 className="text-lg font-bold text-emerald-950">
-                    Message Prepared!
-                  </h3>
-                  <p className="text-xs sm:text-sm text-emerald-800 max-w-md mx-auto">
-                    Thank you <strong>{name || 'Traveler'}</strong>! Click below to send this directly to Ibrahim on WhatsApp for immediate confirmation.
-                  </p>
-                  <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
-                    <a
-                      href={dynamicWhatsAppLink}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#25D366] hover:bg-[#20ba59] text-white font-bold text-sm shadow-md transition-transform hover:scale-105"
-                    >
-                      <MessageCircle className="w-4 h-4 fill-current" />
-                      <span>Send to WhatsApp Now</span>
-                    </a>
-                    <button
-                      type="button"
-                      onClick={() => setSubmitted(false)}
-                      className="px-4 py-2 text-xs font-bold text-slate-600 hover:text-slate-900"
-                    >
-                      Send Another Message
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <form onSubmit={handleFormSubmit} className="space-y-4">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label
-                        htmlFor="contact-name"
-                        className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5"
-                      >
-                        Your Name *
-                      </label>
-                      <input
-                        type="text"
-                        id="contact-name"
-                        required
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        placeholder="e.g. John Smith"
-                        className="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 transition-all"
-                      />
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="contact-phone"
-                        className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5"
-                      >
-                        Phone / WhatsApp
-                      </label>
-                      <input
-                        type="tel"
-                        id="contact-phone"
-                        value={phone}
-                        onChange={(e) => setPhone(e.target.value)}
-                        placeholder="e.g. +44 7123 456789"
-                        className="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 transition-all"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="contact-email"
-                      className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5"
-                    >
-                      Email Address *
-                    </label>
-                    <input
-                      type="email"
-                      id="contact-email"
-                      required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="e.g. john@example.com"
-                      className="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 transition-all"
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="contact-message"
-                      className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5"
-                    >
-                      Your Message or Request *
-                    </label>
-                    <textarea
-                      id="contact-message"
-                      required
-                      rows={4}
-                      value={message}
-                      onChange={(e) => setMessage(e.target.value)}
-                      placeholder="Tell us your travel dates, preferred excursions, hotel location, and group size..."
-                      className="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 transition-all"
-                    />
-                  </div>
-
-                  <div className="pt-2 flex flex-col sm:flex-row gap-3">
-                    <button
-                      type="submit"
-                      className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow-md transition-all active:scale-95 text-center"
-                    >
-                      <Send className="w-4 h-4" />
-                      <span>Prepare WhatsApp Message</span>
-                    </button>
-
-                    <a
-                      href={getWhatsAppLink()}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl bg-[#25D366] hover:bg-[#20ba59] text-white font-bold text-sm shadow-md transition-all active:scale-95 text-center"
-                    >
-                      <MessageCircle className="w-4 h-4 fill-current" />
-                      <span>Chat on WhatsApp Directly</span>
-                    </a>
-                  </div>
-                </form>
-              )}
-            </div>
-          </div>
+          <ContactForm />
         </div>
-      </main>
+      </div>
     </div>
   );
 }

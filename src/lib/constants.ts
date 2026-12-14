@@ -1,13 +1,5 @@
-import {
-  Operator,
-  FeaturedTour,
-  Tour,
-  TourCategory,
-  TransferRoute,
-  Vehicle,
-  Review,
-  FaqItem,
-} from './types';
+import { Operator, Tour, TourCategory, Vehicle, Review, FaqItem } from './types';
+export { TRANSFER_ROUTES } from './transfer-routes';
 
 export const OPERATOR: Operator = {
   name: 'Ibrahim',
@@ -15,18 +7,20 @@ export const OPERATOR: Operator = {
   tagline: 'Your Trusted Guide to Paradise Island',
   experience: '10+ years',
   languages: ['English', 'Swahili', 'Italian'],
-  phone: '+255700000000',
-  whatsapp: '255700000000',
+  phone: process.env.NEXT_PUBLIC_OPERATOR_PHONE?.trim() ?? '',
+  whatsapp: (process.env.NEXT_PUBLIC_OPERATOR_WHATSAPP ?? '').replace(/[^0-9]/g, ''),
   email: 'info@ibrahimtours.co.tz',
   location: 'Stone Town, Zanzibar, Tanzania',
   trustPoints: [
     'Local licensed guide & native islander',
     '10+ years of 5-star experience',
     'Fluent in English, Swahili & Italian',
-    'Direct instant WhatsApp booking & fast support',
+    'Direct contact with your guide',
     'Transparent pricing with zero hidden fees',
   ],
 };
+
+export const INQUIRY_CHANNEL = OPERATOR.whatsapp ? 'WhatsApp' : 'email';
 
 export const TOUR_CATEGORIES: TourCategory[] = [
   'Sea & Water',
@@ -37,94 +31,15 @@ export const TOUR_CATEGORIES: TourCategory[] = [
   'Full Day Combos',
 ];
 
-export const FEATURED_PACKAGES: FeaturedTour[] = [
-  {
-    id: 'feat-1',
-    title: 'Mnemba Island',
-    price: 160,
-    category: 'Sea & Water',
-    tagline: 'Snorkeling & swim with dolphins',
-    duration: 'Full Day',
-    slug: 'mnemba-island',
-    image: '/images/mnemba-island.webp',
-  },
-  {
-    id: 'feat-2',
-    title: 'Stone Town & Prison Island',
-    price: 180,
-    category: 'City & Cultural',
-    tagline: 'Historic walk & giant tortoises',
-    duration: 'Full Day',
-    slug: 'stone-town-prison-island',
-    image: '/images/stone-town.webp',
-  },
-  {
-    id: 'feat-3',
-    title: 'Spice Farm & Cooking Class',
-    price: 190,
-    category: 'City & Cultural',
-    tagline: 'Spice farm + local cooking',
-    duration: 'Full Day',
-    slug: 'spice-farm-cooking-class',
-    image: '/images/spice-tour.webp',
-  },
-  {
-    id: 'feat-4',
-    title: 'Safari Blue',
-    price: 215,
-    category: 'Sea & Water',
-    tagline: 'Full-day sea adventure + seafood lunch',
-    duration: 'Full Day',
-    slug: 'safari-blue',
-    image: '/images/safari-blue.webp',
-  },
-  {
-    id: 'feat-5',
-    title: 'Zanzibar Wildlife: Jozani Forest & Mtende Beach',
-    price: 180,
-    category: 'Nature & Wildlife',
-    tagline: 'Red colobus monkeys & beach',
-    duration: 'Full Day',
-    slug: 'jozani-forest-mtende-beach',
-    image: '/images/jozani-forest.webp',
-  },
-  {
-    id: 'feat-6',
-    title: 'Nakupenda Sandbank & Prison Island',
-    price: 225,
-    category: 'Sea & Water',
-    tagline: 'White sandbank + tortoises',
-    duration: 'Full Day',
-    slug: 'nakupenda-sandbank-prison-island',
-    image: '/images/nakupenda.webp',
-  },
-  {
-    id: 'feat-7',
-    title: 'The Rock Restaurant & Michamvi Beach',
-    price: 150,
-    category: 'Island Experiences',
-    tagline: 'Iconic ocean dining & beach',
-    duration: 'Half Day',
-    slug: 'the-rock-restaurant-michamvi-beach',
-    image: '/images/the-rock.webp',
-  },
-  {
-    id: 'feat-8',
-    title: 'Zanzibar Northern Beach',
-    price: 180,
-    category: 'Beach & Island',
-    tagline: 'Nungwi & Kendwa beaches',
-    duration: 'Full Day',
-    slug: 'zanzibar-northern-beach',
-    image: '/images/nungwi-kendwa.webp',
-  },
-];
-
 export const ALL_TOURS: Tour[] = [
   {
     id: 'tour-1',
     title: 'Stone Town Tour (City Walk)',
     slug: 'stone-town-tour',
+    image: {
+      src: '/stone-town.jpg',
+      alt: 'Stone Town waterfront viewed from the sea',
+    },
     duration: 'Half Day',
     category: 'City & Cultural',
     tagline: 'Explore the UNESCO World Heritage streets, Sultan palaces & spice markets',
@@ -147,8 +62,6 @@ export const ALL_TOURS: Tour[] = [
       'Freddie Mercury birthplace & House of Wonders',
       'Authentic Darajani spice and fruit market',
     ],
-    image: '/images/stone-town.webp',
-    featured: false,
   },
   {
     id: 'tour-2',
@@ -178,8 +91,6 @@ export const ALL_TOURS: Tour[] = [
       'Crystal-clear turquoise coastal waters',
       'Panoramic ocean views back to Stone Town',
     ],
-    image: '/images/prison-island.webp',
-    featured: false,
   },
   {
     id: 'tour-3',
@@ -208,13 +119,15 @@ export const ALL_TOURS: Tour[] = [
       'Fresh mangoes, pineapples, watermelon & coconuts',
       'Private sun tent shade setup',
     ],
-    image: '/images/nakupenda.webp',
-    featured: false,
   },
   {
     id: 'tour-4',
     title: 'Town Full Day Combo (Stone Town + Prison + Sandbank)',
     slug: 'town-full-day-combo',
+    image: {
+      src: '/stone-town.jpg',
+      alt: 'Stone Town waterfront viewed from the sea',
+    },
     duration: 'Full Day',
     category: 'Full Day Combos',
     tagline: 'The ultimate 3-in-1 Zanzibar highlight: Heritage, tortoises & tropical sandbank',
@@ -242,8 +155,6 @@ export const ALL_TOURS: Tour[] = [
       'Rich culture + exotic wildlife + ocean relaxation',
       'All transfer logistics taken care of by Ibrahim',
     ],
-    image: '/images/stone-town-prison-island.webp',
-    featured: true,
   },
   {
     id: 'tour-5',
@@ -272,8 +183,6 @@ export const ALL_TOURS: Tour[] = [
       'Crystal clear 20+ meter visibility waters',
       'Fresh coconut water & sweet seasonal fruits',
     ],
-    image: '/images/mnemba-island.webp',
-    featured: true,
   },
   {
     id: 'tour-6',
@@ -301,8 +210,6 @@ export const ALL_TOURS: Tour[] = [
       'Traditional palm leaf crafts & crown gifts',
       'Opportunity to purchase fresh farm spices directly',
     ],
-    image: '/images/spice-tour.webp',
-    featured: false,
   },
   {
     id: 'tour-7',
@@ -330,8 +237,6 @@ export const ALL_TOURS: Tour[] = [
       'Relaxing Swahili coastal atmosphere',
       'Ideal for couples, honeymooners and families',
     ],
-    image: '/images/sunset-cruise.webp',
-    featured: false,
   },
   {
     id: 'tour-8',
@@ -362,8 +267,6 @@ export const ALL_TOURS: Tour[] = [
       'Romantic dhow sunset sail on the ocean',
       'Maximum value multi-destination full-day itinerary',
     ],
-    image: '/images/north-combo.webp',
-    featured: false,
   },
   {
     id: 'tour-9',
@@ -391,8 +294,6 @@ export const ALL_TOURS: Tour[] = [
       'Elevated mangrove swamp boardwalk',
       'Rich birdlife, medicinal plants and butterflies',
     ],
-    image: '/images/jozani-forest.webp',
-    featured: false,
   },
   {
     id: 'tour-10',
@@ -420,8 +321,6 @@ export const ALL_TOURS: Tour[] = [
       'Unique natural coral stone tidal lagoon',
       'Educational conservation talk by local caretakers',
     ],
-    image: '/images/turtle-cave.webp',
-    featured: false,
   },
   {
     id: 'tour-11',
@@ -448,8 +347,6 @@ export const ALL_TOURS: Tour[] = [
       'Combine with relaxation on gorgeous Michamvi beach',
       'Stress-free roundtrip private transfer',
     ],
-    image: '/images/the-rock.webp',
-    featured: true,
   },
   {
     id: 'tour-12',
@@ -480,8 +377,6 @@ export const ALL_TOURS: Tour[] = [
       'Private, comfortable, air-conditioned vehicle all day',
       'Customizable pacing for family or romantic couples',
     ],
-    image: '/images/south-combo.webp',
-    featured: false,
   },
   {
     id: 'tour-13',
@@ -513,8 +408,6 @@ export const ALL_TOURS: Tour[] = [
       'Mangrove lagoon natural swimming pool',
       'Giant 500-year-old baobab tree climb on Kwale Island',
     ],
-    image: '/images/safari-blue.webp',
-    featured: true,
   },
   {
     id: 'tour-14',
@@ -545,180 +438,95 @@ export const ALL_TOURS: Tour[] = [
       'Support community-based sustainable tourism',
       'Take home authentic recipe secrets from Zanzibar',
     ],
-    image: '/images/village-tour.webp',
-    featured: false,
+  },
+  {
+    id: 'feat-2',
+    startingPrice: 180,
+    title: 'Stone Town & Prison Island',
+    slug: 'stone-town-prison-island',
+    image: {
+      src: '/stone-town.jpg',
+      alt: 'Stone Town waterfront viewed from the sea',
+    },
+    duration: 'Full Day',
+    category: 'City & Cultural',
+    tagline: 'Historic walk & giant tortoises',
+    description: 'Historic walk & giant tortoises. Contact Ibrahim for the itinerary and a quote for your party.',
+    inclusions: [],
+  },
+  {
+    id: 'feat-3',
+    startingPrice: 190,
+    title: 'Spice Farm & Cooking Class',
+    slug: 'spice-farm-cooking-class',
+    duration: 'Full Day',
+    category: 'City & Cultural',
+    tagline: 'Spice farm + local cooking',
+    description: 'Spice farm + local cooking. Contact Ibrahim for the itinerary and a quote for your party.',
+    inclusions: [],
+  },
+  {
+    id: 'feat-5',
+    startingPrice: 180,
+    title: 'Zanzibar Wildlife: Jozani Forest & Mtende Beach',
+    slug: 'jozani-forest-mtende-beach',
+    duration: 'Full Day',
+    category: 'Nature & Wildlife',
+    tagline: 'Red colobus monkeys & beach',
+    description: 'Red colobus monkeys & beach. Contact Ibrahim for the itinerary and a quote for your party.',
+    inclusions: [],
+  },
+  {
+    id: 'feat-6',
+    startingPrice: 225,
+    title: 'Nakupenda Sandbank & Prison Island',
+    slug: 'nakupenda-sandbank-prison-island',
+    duration: 'Full Day',
+    category: 'Sea & Water',
+    tagline: 'White sandbank + tortoises',
+    description: 'White sandbank + tortoises. Contact Ibrahim for the itinerary and a quote for your party.',
+    inclusions: [],
+  },
+  {
+    id: 'feat-7',
+    startingPrice: 150,
+    title: 'The Rock Restaurant & Michamvi Beach',
+    slug: 'the-rock-restaurant-michamvi-beach',
+    duration: 'Half Day',
+    category: 'Island Experiences',
+    tagline: 'Iconic ocean dining & beach',
+    description: 'Iconic ocean dining & beach. Contact Ibrahim for the itinerary and a quote for your party.',
+    inclusions: [],
+  },
+  {
+    id: 'feat-8',
+    startingPrice: 180,
+    title: 'Zanzibar Northern Beach',
+    slug: 'zanzibar-northern-beach',
+    duration: 'Full Day',
+    category: 'Beach & Island',
+    tagline: 'Nungwi & Kendwa beaches',
+    description: 'Nungwi & Kendwa beaches. Contact Ibrahim for the itinerary and a quote for your party.',
+    inclusions: [],
   },
 ];
 
-export const TRANSFER_ROUTES: TransferRoute[] = [
-  // Airport <-> Stone Town
-  {
-    id: 'trans-1',
-    origin: 'Zanzibar Airport (ZNZ)',
-    destination: 'Stone Town',
-    distanceKm: 10,
-    durationEstimate: '20–30 min',
-    pricing: {
-      van1to3: 20,
-      van4to6: 25,
-      miniBus7to12: 35,
-      bigBus13to25: 50,
-    },
-  },
-  {
-    id: 'trans-2',
-    origin: 'Stone Town',
-    destination: 'Zanzibar Airport (ZNZ)',
-    distanceKm: 10,
-    durationEstimate: '20–30 min',
-    pricing: {
-      van1to3: 20,
-      van4to6: 25,
-      miniBus7to12: 35,
-      bigBus13to25: 50,
-    },
-  },
-
-  // Stone Town <-> Nungwi / Kendwa
-  {
-    id: 'trans-3',
-    origin: 'Stone Town',
-    destination: 'Nungwi / Kendwa',
-    distanceKm: 55,
-    durationEstimate: '1–1.5 h',
-    pricing: {
-      van1to3: 40,
-      van4to6: 45,
-      miniBus7to12: 75,
-      bigBus13to25: 100,
-    },
-  },
-  {
-    id: 'trans-4',
-    origin: 'Nungwi / Kendwa',
-    destination: 'Stone Town',
-    distanceKm: 55,
-    durationEstimate: '1–1.5 h',
-    pricing: {
-      van1to3: 40,
-      van4to6: 45,
-      miniBus7to12: 75,
-      bigBus13to25: 100,
-    },
-  },
-
-  // Stone Town <-> Paje / Jambiani
-  {
-    id: 'trans-5',
-    origin: 'Stone Town',
-    destination: 'Paje / Jambiani',
-    distanceKm: 50,
-    durationEstimate: '1–1.5 h',
-    pricing: {
-      van1to3: 40,
-      van4to6: 45,
-      miniBus7to12: 75,
-      bigBus13to25: 100,
-    },
-  },
-  {
-    id: 'trans-6',
-    origin: 'Paje / Jambiani',
-    destination: 'Stone Town',
-    distanceKm: 50,
-    durationEstimate: '1–1.5 h',
-    pricing: {
-      van1to3: 40,
-      van4to6: 45,
-      miniBus7to12: 75,
-      bigBus13to25: 100,
-    },
-  },
-
-  // Paje / Jambiani <-> Nungwi / Kendwa
-  {
-    id: 'trans-7',
-    origin: 'Paje / Jambiani',
-    destination: 'Nungwi / Kendwa',
-    distanceKm: 70,
-    durationEstimate: '1.5–2 h',
-    pricing: {
-      van1to3: 50,
-      van4to6: 60,
-      miniBus7to12: 75,
-      bigBus13to25: 100,
-    },
-  },
-  {
-    id: 'trans-8',
-    origin: 'Nungwi / Kendwa',
-    destination: 'Paje / Jambiani',
-    distanceKm: 70,
-    durationEstimate: '1.5–2 h',
-    pricing: {
-      van1to3: 50,
-      van4to6: 60,
-      miniBus7to12: 75,
-      bigBus13to25: 100,
-    },
-  },
-
-  // Airport <-> Paje / Jambiani
-  {
-    id: 'trans-9',
-    origin: 'Zanzibar Airport (ZNZ)',
-    destination: 'Paje / Jambiani',
-    distanceKm: 50,
-    durationEstimate: '1–1.5 h',
-    pricing: {
-      van1to3: 50,
-      van4to6: 60,
-      miniBus7to12: 75,
-      bigBus13to25: 100,
-    },
-  },
-  {
-    id: 'trans-10',
-    origin: 'Paje / Jambiani',
-    destination: 'Zanzibar Airport (ZNZ)',
-    distanceKm: 50,
-    durationEstimate: '1–1.5 h',
-    pricing: {
-      van1to3: 50,
-      van4to6: 60,
-      miniBus7to12: 75,
-      bigBus13to25: 100,
-    },
-  },
-
-  // Airport <-> Nungwi / Kendwa
-  {
-    id: 'trans-11',
-    origin: 'Zanzibar Airport (ZNZ)',
-    destination: 'Nungwi / Kendwa',
-    distanceKm: 65,
-    durationEstimate: '1.5 h',
-    pricing: {
-      van1to3: 50,
-      van4to6: 60,
-      miniBus7to12: 75,
-      bigBus13to25: 100,
-    },
-  },
-  {
-    id: 'trans-12',
-    origin: 'Nungwi / Kendwa',
-    destination: 'Zanzibar Airport (ZNZ)',
-    distanceKm: 65,
-    durationEstimate: '1.5 h',
-    pricing: {
-      van1to3: 50,
-      van4to6: 60,
-      miniBus7to12: 75,
-      bigBus13to25: 100,
-    },
-  },
+const featuredSlugs = [
+  'mnemba-island',
+  'stone-town-prison-island',
+  'spice-farm-cooking-class',
+  'safari-blue',
+  'jozani-forest-mtende-beach',
+  'nakupenda-sandbank-prison-island',
+  'the-rock-restaurant-michamvi-beach',
+  'zanzibar-northern-beach',
 ];
+
+export const FEATURED_PACKAGES = featuredSlugs.map(slug => {
+  const tour = ALL_TOURS.find(item => item.slug === slug);
+  if (!tour) throw new Error(`Unknown featured tour: ${slug}`);
+  return tour;
+});
 
 export const VEHICLES: Vehicle[] = [
   {
@@ -732,7 +540,6 @@ export const VEHICLES: Vehicle[] = [
       'Clean, comfortable high-roof seating',
       'Bottled mineral water included',
     ],
-    image: '/images/van.webp',
   },
   {
     id: 'veh-minibus',
@@ -745,7 +552,6 @@ export const VEHICLES: Vehicle[] = [
       'Reclining passenger seats with seatbelts',
       'Ideal for medium family and friends groups',
     ],
-    image: '/images/minibus.webp',
   },
   {
     id: 'veh-bigbus',
@@ -758,7 +564,6 @@ export const VEHICLES: Vehicle[] = [
       'Public address (PA) microphone system for guides',
       'Smooth suspension for island-wide transfers',
     ],
-    image: '/images/bigbus.webp',
   },
 ];
 
@@ -795,26 +600,28 @@ export const REVIEWS: Review[] = [
   },
 ];
 
+export const FEATURED_RATING = (REVIEWS.reduce((sum, review) => sum + review.rating, 0) / REVIEWS.length).toFixed(1);
+
 export const FAQ_ITEMS: FaqItem[] = [
   {
     id: 'faq-1',
     question: 'Do I pay online when submitting a booking request?',
     answer:
-      'No, there is NO online payment required on this website. When you submit a booking request or message Ibrahim on WhatsApp, your dates and details are reviewed and confirmed manually. Payment is made off-platform in person (Cash in USD, EUR, GBP, or TZS, M-Pesa, or direct bank transfer) upon meeting your guide/driver.',
+      'No, there is NO online payment required on this website. When you send your booking message to Ibrahim, your dates and details are reviewed and confirmed manually. Payment is made off-platform in person (Cash in USD, EUR, GBP, or TZS, M-Pesa, or direct bank transfer) upon meeting your guide/driver.',
     category: 'Booking & Payment',
   },
   {
     id: 'faq-2',
     question: 'How is my booking confirmed?',
     answer:
-      'Once you submit a request form or send a WhatsApp message, Ibrahim personally verifies availability and responds within a short time with full pickup details, vehicle assignment, and your final voucher confirmation.',
+      'Once you send your message, Ibrahim personally verifies availability and responds within a short time with full pickup details, vehicle assignment, and your final voucher confirmation.',
     category: 'Booking & Payment',
   },
   {
     id: 'faq-3',
-    question: 'Can I book directly via WhatsApp?',
+    question: 'How can I contact Ibrahim directly?',
     answer:
-      'Yes, absolutely! WhatsApp is the fastest and most convenient method. You can click any of our "Chat on WhatsApp" buttons with prefilled tour or transfer details, and Ibrahim will assist you immediately in English, Italian, or Swahili.',
+      'Use the contact links on the site to message Ibrahim in English, Italian, or Swahili.',
     category: 'Booking & Payment',
   },
   {
@@ -835,14 +642,14 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: 'faq-6',
     question: 'Can I customize a tour or combine multiple destinations?',
     answer:
-      'Yes! Because Ibrahim is a private operator, we can tailor custom combos to suit your schedule and interests (e.g. combining Jozani Forest, Spice Farm, and The Rock Restaurant in a single day). Simply let us know your preferred itinerary on WhatsApp.',
+      'Yes! Because Ibrahim is a private operator, we can tailor custom combos to suit your schedule and interests (e.g. combining Jozani Forest, Spice Farm, and The Rock Restaurant in a single day). Simply let us know your preferred itinerary in your message.',
     category: 'Tours',
   },
   {
     id: 'faq-7',
-    question: 'What happens after I submit a booking request on the site?',
+    question: 'How do I send the request I prepared?',
     answer:
-      'We receive your details immediately. Ibrahim checks driver and boat availability for your requested date and contacts you directly via WhatsApp or Email to confirm meeting time, hotel pickup location, and final pricing.',
+      'Open the prepared message from the booking page and press Send. Ibrahim checks driver and boat availability for your requested date and contacts you directly via WhatsApp or Email to confirm meeting time, hotel pickup location, and final pricing.',
     category: 'Booking & Payment',
   },
 ];

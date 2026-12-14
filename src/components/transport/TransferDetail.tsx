@@ -1,4 +1,3 @@
-import React from 'react';
 import Link from 'next/link';
 import {
   Car,
@@ -12,16 +11,10 @@ import {
   Users,
   ChevronRight,
   Info,
-  Luggage,
-  Wind,
-  Smile,
-  Baby,
-  Sparkles,
-  ArrowRight,
 } from 'lucide-react';
 import { TransferRoute } from '@/lib/types';
-import { TRANSFER_ROUTES, OPERATOR } from '@/lib/constants';
-import { formatPrice, getTransferWhatsAppLink } from '@/lib/utils';
+import { INQUIRY_CHANNEL, TRANSFER_ROUTES, OPERATOR } from '@/lib/constants';
+import { formatPrice, getTransferInquiryLink } from '@/lib/utils';
 import TransferCard from '@/components/transport/TransferCard';
 
 interface TransferDetailProps {
@@ -92,7 +85,7 @@ export default function TransferDetail({ route }: TransferDetailProps) {
       </section>
 
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-20 pb-24 space-y-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-20 pb-24 space-y-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
           {/* Main Content Column (8 cols) */}
           <div className="lg:col-span-8 space-y-10">
@@ -248,7 +241,7 @@ export default function TransferDetail({ route }: TransferDetailProps) {
                   Complimentary Amenities
                 </span>
                 <h2 className="text-2xl font-extrabold text-slate-900">
-                  What's Included with Every Transfer
+                  What&apos;s Included with Every Transfer
                 </h2>
               </div>
 
@@ -354,7 +347,7 @@ export default function TransferDetail({ route }: TransferDetailProps) {
                 </div>
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <span>Direct WhatsApp confirmation within 30 min</span>
+                  <span>Ibrahim confirms availability directly</span>
                 </div>
               </div>
 
@@ -369,18 +362,18 @@ export default function TransferDetail({ route }: TransferDetailProps) {
                 </Link>
 
                 <a
-                  href={getTransferWhatsAppLink(route.origin, route.destination)}
+                  href={getTransferInquiryLink(route.origin, route.destination)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-2xl bg-[#25D366] hover:bg-[#20ba59] active:bg-[#1caa50] text-white font-extrabold text-sm shadow-lg shadow-emerald-500/25 active:scale-95 transition-all text-center"
                 >
                   <MessageCircle className="w-4 h-4 fill-current" />
-                  <span>Chat on WhatsApp</span>
+                  <span>Contact us via {INQUIRY_CHANNEL}</span>
                 </a>
               </div>
 
               {/* Contact direct */}
-              <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 text-center text-xs text-slate-500">
+              {OPERATOR.phone && (<div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 text-center text-xs text-slate-500">
                 <span>Direct Dispatch: </span>
                 <a
                   href={`tel:${OPERATOR.phone}`}
@@ -388,7 +381,7 @@ export default function TransferDetail({ route }: TransferDetailProps) {
                 >
                   {OPERATOR.phone}
                 </a>
-              </div>
+              </div>)}
             </div>
           </div>
         </div>
@@ -422,7 +415,7 @@ export default function TransferDetail({ route }: TransferDetailProps) {
             </div>
           </section>
         )}
-      </main>
+      </div>
     </div>
   );
 }

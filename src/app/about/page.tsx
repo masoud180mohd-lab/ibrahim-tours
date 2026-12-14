@@ -1,4 +1,4 @@
-import React from 'react';
+import { Breadcrumbs } from '@/components/seo/JsonLd';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
@@ -7,24 +7,22 @@ import {
   ShieldCheck,
   Globe2,
   HeartHandshake,
-  CheckCircle2,
-  CalendarCheck,
   MessageCircle,
   ChevronRight,
   MapPin,
   Sparkles,
   Phone,
-  Mail,
   Camera,
   Waves,
   Landmark,
   Trees,
   Car,
 } from 'lucide-react';
-import { OPERATOR } from '@/lib/constants';
-import { getWhatsAppLink } from '@/lib/utils';
+import { INQUIRY_CHANNEL, OPERATOR } from '@/lib/constants';
+import { getInquiryLink } from '@/lib/utils';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/about' },
   title: 'Meet Ibrahim | Licensed Local Guide & Tour Operator in Zanzibar',
   description:
     'Meet Ibrahim, your licensed local Zanzibari guide with 10+ years of experience. Fluent in English, Swahili, and Italian. Private tours in Stone Town, Nungwi, Paje, and island-wide.',
@@ -76,6 +74,7 @@ export default function AboutPage() {
 
   return (
     <div className="bg-slate-50 min-h-screen">
+      <Breadcrumbs page="/about" />
       {/* 1. Header Banner */}
       <section className="relative bg-gradient-to-b from-sky-950 via-slate-900 to-slate-900 text-white pt-12 pb-20 px-4 sm:px-6 lg:px-8 overflow-hidden">
         <div className="absolute top-0 right-1/4 w-96 h-96 bg-sky-500/15 rounded-full blur-3xl pointer-events-none" />
@@ -112,7 +111,7 @@ export default function AboutPage() {
       </section>
 
       {/* Main Content Layout */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-20 pb-24 space-y-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-20 pb-24 space-y-16">
         {/* 2. Bio & Profile Card */}
         <div className="bg-white rounded-3xl p-6 sm:p-10 lg:p-14 border border-slate-200/80 shadow-xl">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
@@ -174,28 +173,28 @@ export default function AboutPage() {
               </p>
 
               <p>
-                My philosophy is simple: <em>Treat every traveler like family visiting our island.</em> We don't do crowded big-bus tours with high commissions. When you book with me, you get direct private attention, flexible pacing, fair public prices, and zero upfront payment.
+                My philosophy is simple: <em>Treat every traveler like family visiting our island.</em> We don&apos;t do crowded big-bus tours with high commissions. When you book with me, you get direct private attention, flexible pacing, fair public prices, and zero upfront payment.
               </p>
 
               {/* Contact CTA buttons */}
               <div className="pt-4 flex flex-col sm:flex-row items-center gap-3.5">
                 <a
-                  href={getWhatsAppLink(aboutWhatsAppMsg)}
+                  href={getInquiryLink(aboutWhatsAppMsg)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-[#25D366] hover:bg-[#20ba59] active:bg-[#1caa50] text-white font-bold text-sm shadow-md transition-all active:scale-95"
                 >
                   <MessageCircle className="w-4 h-4 fill-current" />
-                  <span>Chat with Ibrahim on WhatsApp</span>
+                  <span>Chat with Ibrahim via {INQUIRY_CHANNEL}</span>
                 </a>
 
-                <a
+                {OPERATOR.phone && (<a
                   href={`tel:${OPERATOR.phone}`}
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-md transition-all active:scale-95"
                 >
                   <Phone className="w-4 h-4" />
                   <span>Call: {OPERATOR.phone}</span>
-                </a>
+                </a>)}
               </div>
             </div>
           </div>
@@ -354,7 +353,7 @@ export default function AboutPage() {
             ))}
           </div>
         </section>
-      </main>
+      </div>
     </div>
   );
 }

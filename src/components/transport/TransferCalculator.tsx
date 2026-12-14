@@ -1,21 +1,20 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import {
   Car,
-  Plane,
   MapPin,
   Clock,
-  Users,
   CalendarCheck,
   MessageCircle,
   ArrowRight,
   ShieldCheck,
   Luggage,
 } from 'lucide-react';
-import { TRANSFER_ROUTES, VEHICLES } from '@/lib/constants';
-import { formatPrice, getTransferWhatsAppLink } from '@/lib/utils';
+import { INQUIRY_CHANNEL, TRANSFER_ROUTES } from '@/lib/constants';
+import { VEHICLE_LABELS } from '@/lib/pricing';
+import { formatPrice, getTransferInquiryLink } from '@/lib/utils';
 
 export default function TransferCalculator() {
   const [selectedRouteId, setSelectedRouteId] = useState<string>(
@@ -216,9 +215,7 @@ export default function TransferCalculator() {
         {/* Dual CTAs */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Link
-            href={`/book?transfer=${encodeURIComponent(
-              `${selectedRoute.origin} to ${selectedRoute.destination}`
-            )}`}
+            href={`/book?type=transport&route=${selectedRoute.id}&vehicle=${selectedVehicleType}`}
             className="w-full inline-flex items-center justify-center gap-2 py-4 px-6 rounded-2xl bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-700 hover:to-blue-700 text-white font-extrabold text-sm shadow-lg shadow-sky-600/25 active:scale-95 transition-all text-center"
           >
             <CalendarCheck className="w-4 h-4" />
@@ -226,16 +223,17 @@ export default function TransferCalculator() {
           </Link>
 
           <a
-            href={getTransferWhatsAppLink(
+            href={getTransferInquiryLink(
               selectedRoute.origin,
-              selectedRoute.destination
+              selectedRoute.destination,
+              VEHICLE_LABELS[selectedVehicleType]
             )}
             target="_blank"
             rel="noopener noreferrer"
             className="w-full inline-flex items-center justify-center gap-2 py-4 px-6 rounded-2xl bg-[#25D366] hover:bg-[#20ba59] active:bg-[#1caa50] text-white font-extrabold text-sm shadow-lg shadow-emerald-600/25 active:scale-95 transition-all text-center"
           >
             <MessageCircle className="w-4 h-4 fill-current" />
-            <span>Book Directly on WhatsApp</span>
+            <span>Book Directly via {INQUIRY_CHANNEL}</span>
           </a>
         </div>
       </div>

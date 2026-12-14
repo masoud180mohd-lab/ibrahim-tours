@@ -1,4 +1,5 @@
-import React from 'react';
+import { Breadcrumbs } from '@/components/seo/JsonLd';
+import { PREVIEW_IMAGE } from '@/lib/site';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ALL_TOURS, OPERATOR } from '@/lib/constants';
@@ -10,7 +11,7 @@ interface PageProps {
   }>;
 }
 
-// Generate static params for all 14 detailed tours
+// Generate static params for all catalog tours
 export async function generateStaticParams() {
   return ALL_TOURS.map((tour) => ({
     slug: tour.slug,
@@ -32,8 +33,9 @@ export async function generateMetadata({
   }
 
   return {
-    title: `${tour.title} | ${OPERATOR.businessName}`,
+    title: `${tour.title}`,
     description: `${tour.tagline}. ${tour.description.slice(0, 150)}... Book private tour with Ibrahim. Zero prepayment required.`,
+    alternates: { canonical: `/tours/${tour.slug}` },
     keywords: [
       tour.title,
       'Zanzibar Tours',
@@ -42,6 +44,7 @@ export async function generateMetadata({
       'Private Island Tour',
     ],
     openGraph: {
+      images: [PREVIEW_IMAGE],
       title: `${tour.title} - Private Zanzibar Tour`,
       description: tour.tagline,
       url: `https://ibrahimtours.co.tz/tours/${tour.slug}`,
@@ -59,5 +62,5 @@ export default async function TourDetailPage({ params }: PageProps) {
     notFound();
   }
 
-  return <TourDetail tour={tour} />;
+  return <><Breadcrumbs page="/tours" detail={{ slug: tour.slug, name: tour.title }} /><TourDetail tour={tour} /></>;
 }

@@ -1,15 +1,8 @@
-import React from 'react';
+import { INQUIRY_CHANNEL } from '@/lib/constants';
 import Link from 'next/link';
-import {
-  Clock,
-  MapPin,
-  Car,
-  MessageCircle,
-  ArrowRight,
-  ShieldCheck,
-} from 'lucide-react';
+import { Clock, MessageCircle, ArrowRight } from 'lucide-react';
 import { TransferRoute } from '@/lib/types';
-import { formatPrice, getTransferWhatsAppLink } from '@/lib/utils';
+import { formatPrice, getTransferInquiryLink } from '@/lib/utils';
 
 interface TransferCardProps {
   route: TransferRoute;
@@ -17,13 +10,6 @@ interface TransferCardProps {
 }
 
 export default function TransferCard({ route, isPopular = false }: TransferCardProps) {
-  const lowestPrice = Math.min(
-    route.pricing.van1to3,
-    route.pricing.van4to6,
-    route.pricing.miniBus7to12,
-    route.pricing.bigBus13to25
-  );
-
   return (
     <article
       id={route.id}
@@ -89,25 +75,26 @@ export default function TransferCard({ route, isPopular = false }: TransferCardP
         </div>
       </div>
 
-      {/* TWO CTAs: [View Details] + [WhatsApp] */}
-      <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-slate-100">
         <Link
-          href={`/transportation/${route.id}`}
+          href={`/transportation/${route.slug}`}
           className="inline-flex items-center justify-center gap-1.5 min-h-[44px] py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 active:bg-slate-950 text-white font-bold text-xs shadow-xs transition-colors text-center"
         >
           <span>View Details</span>
           <ArrowRight className="w-3.5 h-3.5" />
         </Link>
 
+        <Link href={`/book?type=transport&route=${route.id}`} className="inline-flex items-center justify-center rounded-xl bg-sky-700 px-3 py-2 text-xs font-bold text-white">Book Route</Link>
+
         <a
-          href={getTransferWhatsAppLink(route.origin, route.destination)}
+          href={getTransferInquiryLink(route.origin, route.destination)}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center justify-center gap-1.5 min-h-[44px] py-2 px-3 rounded-xl bg-[#25D366] hover:bg-[#20ba59] active:bg-[#1caa50] text-white font-bold text-xs shadow-xs shadow-emerald-500/20 transition-colors text-center"
-          aria-label={`Inquire about transfer from ${route.origin} to ${route.destination} on WhatsApp`}
+          aria-label={`Inquire about transfer from ${route.origin} to ${route.destination} via ${INQUIRY_CHANNEL}`}
         >
           <MessageCircle className="w-3.5 h-3.5 fill-current" />
-          <span>WhatsApp</span>
+          <span>{INQUIRY_CHANNEL}</span>
         </a>
       </div>
     </article>

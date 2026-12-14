@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { HelpCircle, ChevronDown, ChevronUp, MessageCircle } from 'lucide-react';
-import { getWhatsAppLink } from '@/lib/utils';
+import { getInquiryLink } from '@/lib/utils';
 
 interface FaqItem {
   q: string;
@@ -20,7 +20,7 @@ const TOUR_SPECIFIC_FAQS: FaqItem[] = [
   },
   {
     q: 'How do I pay if there is no online checkout?',
-    a: 'We never ask for credit card numbers online. You simply submit a booking request or message Ibrahim on WhatsApp to secure your dates. You pay in person on the day of the tour in US Dollars, Euros, British Pounds, Tanzanian Shillings, or via Vodacom M-Pesa.',
+    a: 'We never ask for credit card numbers online. You simply send a booking request to Ibrahim to check your dates. You pay in person on the day of the tour in US Dollars, Euros, British Pounds, Tanzanian Shillings, or via Vodacom M-Pesa.',
   },
   {
     q: 'What should I wear or pack for the excursions?',
@@ -28,7 +28,7 @@ const TOUR_SPECIFIC_FAQS: FaqItem[] = [
   },
   {
     q: 'Can I combine multiple tours or adjust the itinerary?',
-    a: 'Absolutely! Ibrahim specializes in custom tailored itineraries. You can combine Jozani Forest with The Rock Restaurant and Spice Tours in a single day. Message Ibrahim directly on WhatsApp to customize your dream day.',
+    a: 'Absolutely! Ibrahim specializes in custom tailored itineraries. You can combine Jozani Forest with The Rock Restaurant and Spice Tours in a single day. Message Ibrahim directly to customize your dream day.',
   },
 ];
 
@@ -95,7 +95,7 @@ export default function TourFaq() {
             Have a custom question about your dates or group size?
           </span>
           <a
-            href={getWhatsAppLink(
+            href={getInquiryLink(
               'Hello Ibrahim! I have a question about booking tours in Zanzibar.'
             )}
             target="_blank"
